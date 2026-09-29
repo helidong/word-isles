@@ -198,9 +198,9 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 .tSub{font:700 17px/1.4 var(--body);color:var(--sand);margin:16px 0 18px}
 .tSub span{color:var(--sea)}
 .road{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:7px 14px;counter-reset:lv}
-.road li{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:10px;font-weight:800;font-size:15px}
-.road li::before{counter-increment:lv;content:counter(lv);display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(127,224,201,.14);color:var(--sea);font:700 15px/1 var(--display)}
-.road li small{color:var(--mist);font-weight:600;margin-left:6px}
+.road li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-weight:800;font-size:15px}
+.road li::before{flex:none;counter-increment:lv;content:counter(lv);display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(127,224,201,.14);color:var(--sea);font:700 15px/1 var(--display)}
+.road li small{color:var(--mist);font-weight:600}
 .nameRow{display:flex;gap:8px;flex-wrap:wrap}
 #nameIn{flex:1;min-width:150px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;padding:12px 14px;font:700 16px var(--body)}
 #startBtn{padding:12px 22px;font-size:16px}
