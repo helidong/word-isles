@@ -28,6 +28,7 @@ A 3D English-learning adventure that runs in the browser — from A–Z to real 
 - 每位向导都能做「复习挑战」，每组 5 道随机题，可以反复练
 - 英文由浏览器自带语音朗读，可在设置里调慢语速、关闭中文提示
 - 进度自动保存在浏览器本地
+- 右上角「课标」按钮：1050 道国家课程标准英语题，按九座岛的知识点分组（每座岛至少 28 道），每轮 10 题，答完显示解析
 
 ## 操作
 
@@ -44,7 +45,8 @@ A 3D English-learning adventure that runs in the browser — from A–Z to real 
 
 ## 本地运行
 
-整个游戏就是一个 `index.html`，直接用浏览器打开即可（需要联网加载 Three.js 和字体）。
+整个游戏由 `index.html` 和 `curriculum.js`（课标题库数据）组成，直接用浏览器打开即可（需要联网加载 Three.js 和字体）。
 
 - 3D：[Three.js](https://threejs.org/) r128（cdnjs）
 - 语音：Web Speech API（Chrome / Safari 效果最好）
+- 「课标题库」`curriculum.js` 来自 [cn-math-taxonomy](https://github.com/xiaoyang111222/cn-math-taxonomy)，遵循 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 许可，仅用于非商业学习

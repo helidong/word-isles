@@ -250,6 +250,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
       <div id="mapWrap" class="panel"><canvas id="minimap" width="132" height="212" aria-label="Map"></canvas></div>
       <div class="tbtns">
         <button class="tbtn" id="bookBtn" title="Word Book (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg><span>Word Book</span></button>
+        <button class="tbtn" id="currBtn" title="Curriculum 课标题库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg><span>课标</span></button>
         <button class="tbtn" id="setBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></button>
       </div>
     </div>
@@ -312,6 +313,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="curriculum.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1791,7 +1793,7 @@ const cam = { yaw:0, pitch:.42, dist:13, tx:0, tz:0 };
 
 /* ================= UI ================= */
 const ui = {};
-['hud','card','cGlyph','cTitle','cIpa','cZh','cEx','cHint','prompt','pText','toasts','banner','bLv','bName','bZh','dialog','dName','dSay','dEn','dZh','dQ','dOpts','dFb','dNext','lvl','islandName','islandZh','stars','chests','starPill','chestPill','qText','qGlyph','qSub','qListen','modal','mBox','title','nameIn','startBtn','newBtn','hint','joy','knob','actBtn','jumpBtn','bookBtn','setBtn','minimap'].forEach(id => ui[id] = document.getElementById(id));
+['hud','card','cGlyph','cTitle','cIpa','cZh','cEx','cHint','prompt','pText','toasts','banner','bLv','bName','bZh','dialog','dName','dSay','dEn','dZh','dQ','dOpts','dFb','dNext','lvl','islandName','islandZh','stars','chests','starPill','chestPill','qText','qGlyph','qSub','qListen','modal','mBox','title','nameIn','startBtn','newBtn','hint','joy','knob','actBtn','jumpBtn','bookBtn','currBtn','setBtn','minimap'].forEach(id => ui[id] = document.getElementById(id));
 function toast(en, zh, kind = '', life = 2.6) {
   const d = document.createElement('div'); d.className = 'toast ' + kind; d.style.setProperty('--life', life + 's');
   d.innerHTML = esc(en) + (zh ? `<span class="zh">${esc(zh)}</span>` : ''); ui.toasts.appendChild(d);
@@ -1823,7 +1825,7 @@ function renderGloss(host, texts, title) {
 const SPK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
 const Dialog = {
   open:false,
-  start(npc, steps, done, o = {}) { this.open = true; this.npc = npc; this.steps = steps; this.i = 0; this.done = done; this.review = !!o.review; this.score = 0; this.total = 0; ui.dialog.hidden = false; ui.card.hidden = true; updateBusy(); this.show(); },
+  start(npc, steps, done, o = {}) { this.open = true; this.npc = npc; this.steps = steps; this.i = 0; this.done = done; this.review = !!o.review; this.title = o.name || ''; this.score = 0; this.total = 0; ui.dialog.hidden = false; ui.card.hidden = true; updateBusy(); this.show(); },
   pitch() { return this.npc ? this.npc.pitch : 1; },
   // speak the NPC line, then (queued) the question, so neither cuts the other off
   speakStep(s) {
@@ -1856,7 +1858,7 @@ const Dialog = {
       });
       return;
     }
-    ui.dName.textContent = npc ? npc.name : ''; ui.dName.className = '';
+    ui.dName.textContent = npc ? npc.name : (this.title || ''); ui.dName.className = '';
     ui.dEn.textContent = fmt(s.en); ui.dZh.textContent = fmt(s.zh || '');
     this.speakStep(s);
     if (s.q) ui.dQ.innerHTML = `Question: ${esc(s.q)} <span class="zh">${esc(s.qzh || '')}</span>`;
@@ -2032,6 +2034,34 @@ function openSettings() {
 }
 ui.bookBtn.onclick = () => { if (mode === 'play' && !Dialog.open) openBook(); };
 ui.setBtn.onclick = () => { if (mode === 'play' && !Dialog.open) openSettings(); };
+
+/* ================= curriculum bank ================= */
+// 题目来自 cn-math-taxonomy 国家课程标准题库（CC BY-NC 4.0），按 9 座岛的知识点分组
+function curriculumCount(kp) { return (window.CURRIC || []).filter(it => it.k === kp.id).length; }
+function openCurriculum() {
+  const all = window.CURRIC || [];
+  const kps = window.CURRIC_KPS || [];
+  openModal(`<div class="mTop"><div><div class="mTag">Curriculum · 课标题库</div><div class="mTitle">National curriculum challenge</div></div><button class="x" aria-label="Close">✕</button></div>
+    <p class="zh" style="font-size:14.5px;margin:0 0 14px">题目来自<b>国家课程标准</b>配套题库，共 ${all.length} 道，按<b>九座岛的知识点</b>分组。选一座岛，做 10 道题；答完会显示解析。</p>
+    <div style="display:grid;gap:9px">${kps.map((kp, k) => `<button class="btn primary" data-kp="${k}" style="justify-content:space-between;gap:8px"><span>${esc(kp.name)}<span class="zh" style="font-size:13px;opacity:.85"> · ${esc(kp.zh)}</span></span><span class="zh" style="font-size:12.5px;opacity:.85">${esc(kp.sub)} · ${curriculumCount(kp)} 道</span></button>`).join('')}</div>
+    <p class="zh" style="font-size:11.5px;margin:14px 0 0;opacity:.65">题库来源：cn-math-taxonomy · CC BY-NC 4.0 · github.com/xiaoyang111222/cn-math-taxonomy</p>`);
+  ui.mBox.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => {
+    const kp = kps[+b.dataset.kp];
+    sfx.pop(); closeModal(); startCurriculum(kp);
+  });
+}
+function startCurriculum(kp) {
+  const pool = (window.CURRIC || []).filter(it => it.k === kp.id);
+  if (!pool.length) return;
+  const steps = shuffle(pool).slice(0, 10).map(it => ({
+    en: it.q, zh: '',
+    noLearn: true,
+    opts: it.o.map((t, k) => [t, '', k === it.a, 'Not quite. 再读一遍题目。']),
+    explain: `${it.e || '再读一遍题目，想一想。'}${it.t ? `（${it.t} · ${it.g} 年级）` : ''}`,
+  }));
+  Dialog.start(null, steps, null, { review: true, name: `Curriculum · ${kp.name} ${kp.zh}` });
+}
+ui.currBtn.onclick = () => { if (mode === 'play' && !Dialog.open && ui.modal.hidden) openCurriculum(); };
 
 /* ================= quests ================= */
 const HUNT_N = 12, SPELL_N = 8, COLOR_N = 8;
