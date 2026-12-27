@@ -11,6 +11,7 @@
   --ink:#0B2530; --deep:#0E3B47; --panel:rgba(8,36,46,.86); --panel-solid:#0C3440;
   --sea:#7FE0C9; --sun:#FFC845; --coral:#FF6B5B; --sand:#F6E7C1; --paper:#FBF3DC;
   --mist:#A9CFCF; --line:rgba(127,224,201,.26); --good:#3DBE8A; --bad:#FF6B5B;
+  --p1:#1464CE; --p2:#FF942F;
   --display:"Fredoka","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --body:"Nunito","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   color-scheme:dark;
@@ -67,7 +68,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .say svg{width:18px;height:18px}
 
 /* prompt + toasts + hint */
-#prompt{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;font:700 15px/1 var(--body);white-space:nowrap;pointer-events:auto;cursor:pointer}
+#prompts{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;justify-content:center;gap:8px}
+#prompts button{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;font:700 15px/1.25 var(--body);white-space:nowrap;pointer-events:auto}
+.badgeP{display:inline-grid;place-items:center;border-radius:9px;min-width:33px;height:24px;font:700 15px/1 var(--display);background:var(--p1);color:white;flex:none}
+.badgeP.second{background:var(--p2);color:var(--ink)}
+.playerTag{position:absolute;top:0;left:0;padding:0 2px;border:2px solid white;box-shadow:0 2px 5px #08242e70;will-change:transform;pointer-events:none}
+.playerTag::after{content:'';position:absolute;top:100%;border:6px solid transparent;border-top:7px solid white}
+#cWho{position:absolute;left:8px;top:8px}
+body:not(.duo) :is(#playerTags,#prompt .badgeP,#cWho),.busy :is(#prompts,#regroup){display:none}
+.duo #prompts{width:calc(100% - 24px);flex-wrap:wrap;bottom:calc(65px + env(safe-area-inset-bottom,0px))}
+.duo #prompts button{white-space:normal;max-width:100%;font-size:14px}
+.duo #prompts kbd{min-width:20px;padding:0 5px}
+#regroup{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:7px 12px;font-weight:800;color:var(--sun);white-space:nowrap}
+#regroup:not([hidden]) ~ #hint{display:none}
 kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--sun);color:var(--ink);font:700 15px/1 var(--display);box-shadow:0 3px 0 #C9951B}
 #toasts{position:absolute;left:50%;top:38%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(460px,calc(100vw - 32px))}
 .toast{padding:9px 16px;border-radius:12px;background:var(--panel-solid);border:1px solid var(--line);font:700 15px/1.35 var(--body);text-align:center;animation:toastIn .3s ease, toastOut .4s ease forwards;animation-delay:0s, var(--life,2.6s)}
@@ -148,7 +161,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 #actBtn{background:var(--sun);color:var(--ink);width:78px;height:78px;box-shadow:0 4px 0 #C9951B}
 #jumpBtn{background:rgba(8,36,46,.7);color:var(--sand);border:2px solid rgba(246,231,193,.35)}
 .notouch #joy,.notouch .rbtns{display:none}
-.busy #joy,.busy .rbtns,.busy #prompt{display:none}
+.busy #joy,.busy .rbtns,.busy #hint{display:none}
 
 /* modal */
 #modal{position:absolute;inset:0;background:rgba(5,22,28,.55);display:grid;place-items:center;padding:16px;box-sizing:border-box}
@@ -189,7 +202,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 
 /* title */
 #title{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,32,42,.92) 0%,rgba(8,32,42,.78) 42%,rgba(8,32,42,.1) 75%);display:flex;align-items:center;padding:24px 16px;box-sizing:border-box;overflow:auto}
-.tWrap{width:min(560px,100%);margin-left:clamp(0px,5vw,72px)}
+.tWrap{width:min(560px,100%);margin:auto 0 auto clamp(0px,5vw,72px)}
 .logo{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
 .lg{display:inline-grid;place-items:center;width:clamp(50px,9vw,64px);aspect-ratio:1;border-radius:14px;font:700 clamp(32px,6vw,42px)/1 var(--display);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:bob 2.6s ease-in-out infinite}
 .lg:nth-child(2){animation-delay:.2s}.lg:nth-child(3){animation-delay:.4s}.lg:nth-child(4){animation-delay:.6s}
@@ -201,13 +214,35 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 .road li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-weight:800;font-size:15px}
 .road li::before{flex:none;counter-increment:lv;content:counter(lv);display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(127,224,201,.14);color:var(--sea);font:700 15px/1 var(--display)}
 .road li small{color:var(--mist);font-weight:600}
-.nameRow{display:flex;gap:8px;flex-wrap:wrap}
-#nameIn{flex:1;min-width:150px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;padding:12px 14px;font:700 16px var(--body)}
-#startBtn{padding:12px 22px;font-size:16px}
+.nameRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nameIn{grid-column:1/-1;min-width:0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;padding:10px 14px;font:700 16px var(--body)}
+.nameRow button{padding:12px 6px;font-size:16px}
+.nameRow button:disabled{opacity:.65;cursor:wait}
+#duoBtn{background:var(--sea);color:var(--ink);box-shadow:0 3px 0 #399F90}
+#duoHelp{margin-top:16px;padding:11px 14px;display:grid;gap:6px;font-size:14px;font-weight:700}
+#duoHelp div{display:flex;align-items:center;gap:8px}
+#duoHelp small{color:var(--sea);font-size:13px}
+[data-pad-focus]{outline:4px solid #fff!important;outline-offset:3px;scroll-margin:10px}
+#pad-info{color:var(--sand);font-size:13px;line-height:1.5}
 .tFoot{margin-top:14px;font-size:13px;color:var(--mist);line-height:1.6}
 #newBtn{border:0;background:none;color:var(--sea);font-weight:800;padding:0;text-decoration:underline;font-size:13px}
 #loading{position:absolute;right:16px;bottom:16px;font-size:13px;color:var(--mist)}
 
+@media (max-height:740px), (max-width:1050px){
+  .duo #minimap{width:96px;height:154px}
+  .duo .tbtn span,.duo #islandZh{display:none}
+  .duo #tl{gap:5px}
+  .duo #badge{padding:6px 12px}
+  .duo #islandName{font-size:18px}
+  .duo #qText{font-size:14px}
+  .duo #qListen{margin-top:2px;padding:4px 10px}
+  .duo #card{padding:8px 12px}
+  .duo #cGlyph{font-size:28px}
+}
+@media (min-width:641px) and (max-width:1050px){
+  .duo #tl{width:min(27vw,260px)}
+  .duo #card{width:min(36vw,350px);min-width:0}
+}
 @media (max-width:640px){
   #minimap{width:96px;height:154px}
   #islandName{font-size:18px}
@@ -216,9 +251,13 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
   #tl{width:calc(100vw - 150px)}
   #qText{font-size:14.5px}
   .tbtn span{display:none}
-  #prompt{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+  #prompts,.duo #prompts{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+  .duo #card{box-sizing:border-box;bottom:calc(244px + env(safe-area-inset-bottom,0px))}
   #hint{display:none}
   #title{background:rgba(8,32,42,.84)}
+  .tWrap{margin-left:0}
+  .nameRow button{font-size:14px}
+  #duoHelp{padding:10px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
@@ -256,6 +295,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
     </div>
 
     <div id="card" class="panel" hidden>
+      <b class="badgeP" id="cWho"></b>
       <div id="cGlyph"></div>
       <div id="cTitle"></div>
       <div id="cIpa"></div>
@@ -264,11 +304,19 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
       <div id="cHint"></div>
     </div>
 
-    <div id="prompt" class="panel" hidden><kbd id="pKey">E</kbd><span id="pText"></span></div>
+    <div id="prompts">
+      <button id="prompt" class="panel" hidden><b class="badgeP">1P</b><kbd>E</kbd><span id="pText"></span></button>
+      <button id="prompt2" class="panel" hidden><b class="badgeP second">2P</b><kbd>Enter</kbd><span id="pText2"></span></button>
+    </div>
+    <div id="regroup" class="panel" hidden>Stay together · 靠近队友或按 R 召回 2P</div>
     <div id="toasts"></div>
     <div id="banner"><div class="b1" id="bLv"></div><div class="b2" id="bName"></div><div class="b3" id="bZh"></div></div>
     <div id="hint">WASD / 方向键 移动 · 拖动鼠标 转视角 · 滚轮 缩放 · E 互动 · 空格 跳 · Shift 跑</div>
 
+    <div id="playerTags" aria-hidden="true">
+      <b class="playerTag badgeP" id="tag1">1P</b>
+      <b class="playerTag badgeP second" id="tag2">2P</b>
+    </div>
     <div id="dialog" class="panel" hidden>
       <div id="dHead"><span id="dName"></span><button class="say" id="dSay" title="Hear again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="helpBtn" id="dHelp" title="单词说明 (H)">? 词汇帮助</button><button class="x" id="dClose" title="Leave (Esc)" aria-label="Leave conversation">✕</button></div>
       <p id="dEn"></p>
@@ -304,8 +352,15 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
         <li>Sky Airport<small>值机 · 安检 · 广播听力</small></li>
       </ol>
       <div class="nameRow">
-        <input id="nameIn" maxlength="14" placeholder="Your English name 英文名" autocomplete="off">
+        <input id="nameIn" maxlength="14" placeholder="Your English name · 英文名或队名" autocomplete="off">
         <button class="btn primary" id="startBtn" disabled>Loading…</button>
+        <button class="btn" id="duoBtn" aria-describedby="duoHelp" disabled>Co-op 双人探险</button>
+      </div>
+      <div id="duoHelp" class="panel">
+        <div><b class="badgeP">1P</b>WASD 移动 · 空格跳 · E 互动 · 左 Shift 跑</div>
+        <div><b class="badgeP second">2P</b>方向键移动 · / 跳 · Enter 互动 · 右 Shift 跑</div>
+        <small>同屏共用进度 · R 召回 2P · 一只手柄控制 2P，两只各控一人</small>
+        <div id="pad-info" role="status">Xbox 手柄 · 连接后按手柄任意键启用</div>
       </div>
       <div class="tFoot">每座岛完成任务后，通往下一座岛的桥会升起。<br>地图上没标出来的角落里藏着宝箱和秘密小岛，去找找。<br><button id="newBtn" hidden>Start a new game 重新开始</button></div>
     </div>
@@ -314,6 +369,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="curriculum.js"></script>
+<script src="gamepad.js?v=coop-1"></script>
 <script>
 (() => {
 'use strict';
@@ -1071,13 +1127,16 @@ function buildStones(islet) {
 ISLETS.forEach(buildStones);
 
 /* ---- walkability ---- */
-function walkable(x, z) {
-  if (landAt(x, z)) return true;
-  for (const b of bridges) if (b.open && b.rise < 0 && segDist(x, z, b.sx, b.sz, b.ex, b.ez) < 1.75) return true;
-  for (const s of stones) if ((x - s.x) ** 2 + (z - s.z) ** 2 < s.r * s.r) return true;
-  for (const s of walkSegs) if (segDist(x, z, s.ax, s.az, s.bx, s.bz) < s.w) return true;
-  return false;
+// Match the tops of the grass, planks, stepping stones and sand meshes. Water has no floor.
+function groundHeight(x, z) {
+  const land = landAt(x, z);
+  if (land && Math.hypot(x - land.x, z - land.z) < (land.r - 2.4) * wob(land, Math.atan2(z - land.z, x - land.x))) return .12;
+  for (const b of bridges) if (b.open && b.rise < 0 && segDist(x, z, b.sx, b.sz, b.ex, b.ez) < 1.75) return .2;
+  for (const s of walkSegs) if (segDist(x, z, s.ax, s.az, s.bx, s.bz) < s.w) return .2;
+  for (const s of stones) if ((x - s.x) ** 2 + (z - s.z) ** 2 < s.r * s.r) return .14;
+  return land ? 0 : null;
 }
+function walkable(x, z) { return groundHeight(x, z) !== null; }
 
 /* ================= builders ================= */
 function palm(parent, x, z, h = 5 + rng() * 2) {
@@ -1160,7 +1219,7 @@ function person(o) {
   if (o.hat === 'police') { put(head, new THREE.CylinderGeometry(.5, .44, .24, 14), 0x1E3A6B, 0, .42, 0); put(head, G.box, 0x111111, 0, .31, .32).scale.set(.6, .06, .3); put(head, G.box, 0xFFC845, 0, .44, .44).scale.set(.14, .12, .04); }
   if (o.hat === 'beret') put(head, new THREE.SphereGeometry(.4, 12, 6), 0xE84A3C, .08, .36, 0).scale.y = .35;
   if (o.apron) put(body, G.box, o.apron, 0, 1.15, .42).scale.set(.6, .9, .05);
-  if (o.pack) { put(body, G.box, 0x1F7A6B, 0, 1.4, -.5).scale.set(.62, .75, .3); put(body, G.box, 0x165A50, 0, 1.2, -.66).scale.set(.45, .3, .08); }
+  if (o.pack) { put(body, G.box, o.packColor ?? 0x1F7A6B, 0, 1.4, -.5).scale.set(.62, .75, .3); put(body, G.box, o.pocketColor ?? 0x165A50, 0, 1.2, -.66).scale.set(.45, .3, .08); }
   g.userData.P = P; return g;
 }
 function crown() { const g = new THREE.Group(); put(g, new THREE.CylinderGeometry(.36, .36, .22, 12, 1, true), 0xFFC845, 0, 0, 0, { metalness:.5, roughness:.35, side:THREE.DoubleSide }); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; put(g, new THREE.ConeGeometry(.08, .22, 5), 0xFFC845, Math.cos(a) * .33, .2, Math.sin(a) * .33, { metalness:.5, roughness:.35 }); put(g, new THREE.SphereGeometry(.05, 6, 5), 0xE84A3C, Math.cos(a) * .36, 0, Math.sin(a) * .36); } return g; }
@@ -1257,7 +1316,7 @@ function buildAlphabet() {
       label:() => state.hunt.st === 1 ? `Is this the letter? 选这个字母` : `Hear "${L}" again 再听一遍`,
       action:() => onLetter(L) });
     infos.push({ key:'L' + L, pos:{ x, z }, r:3.6, say:() => letterSpeech(L),
-      show:() => ({ glyph:L + ' ' + L.toLowerCase(), title:letterLine(L), ipa:LI[L][0], zh:`${LI[L][2]} = ${LI[L][3]}`, hint:state.hunt.st === 1 ? 'E · 选这个字母' : 'E · 再听一遍' }),
+      show:key => ({ glyph:L + ' ' + L.toLowerCase(), title:letterLine(L), ipa:LI[L][0], zh:`${LI[L][2]} = ${LI[L][3]}`, hint:`${key} · ${state.hunt.st === 1 ? '选这个字母' : '再听一遍'}` }),
       onSee:() => discover('letters', L) });
   });
   const pn = addNPC('polly', 'Polly', '鹦鹉 Polly', parrot(), I1.x, I1.z - 1.5, 0, { island:0, labelY:4, pitch:1.3, r:.7, ir:4,
@@ -1327,7 +1386,7 @@ function buildWoods() {
     if (inn.userData.anim) animators.push(t => inn.userData.anim(t));
     interacts.push({ pos:{ x, z }, r:r + 2.4, kind:'word', label:() => state.spelled[W.w] ? `Spell "${W.w}" again 再拼一次` : `Spell it! 拼写这个单词`, action:() => openSpelling(W) });
     infos.push({ key:'W' + W.w, pos:{ x, z }, r:r + 3.2, say:() => `${W.w}. ${W.ex}`,
-      show:() => ({ glyph:W.w, title:'', ipa:W.ipa, zh:W.zh, ex:W.ex, hint:state.spelled[W.w] ? '✓ 已拼写 · E 再拼一次' : 'E · 拼写这个单词' }),
+      show:key => ({ glyph:W.w, title:'', ipa:W.ipa, zh:W.zh, ex:W.ex, hint:state.spelled[W.w] ? `✓ 已拼写 · ${key} 再拼一次` : `${key} · 拼写这个单词` }),
       onSee:() => { discover('words', W.w); refreshWordLabel(W.w); } });
     refreshWordLabel(W.w);
   });
@@ -1386,7 +1445,7 @@ function buildGarden() {
     const o = { i, gd, g, x, z, lab, key }; groupObjs.push(o); refreshGroupLabel(o);
     interacts.push({ pos:{ x, z }, r:4.3, kind:'group', label:() => state.color.st === 1 ? 'Is it this one? 是这一组吗？' : state.phrases[key] ? `Hear it again 再听一遍` : 'What is this? 这是什么？', action:() => onGroup(o) });
     infos.push({ key:'G' + i, pos:{ x, z }, r:4.6, say:() => state.phrases[key] ? key : '',
-      show:() => state.phrases[key] ? ({ glyph:key, title:'', ipa:'', zh:phraseZh(gd), hint:'E · 再听一遍' }) : ({ glyph:'? ? ?', title:'What is this?', ipa:'', zh:'按 E 说说看这是什么', hint:'' }) });
+      show:button => state.phrases[key] ? ({ glyph:key, title:'', ipa:'', zh:phraseZh(gd), hint:`${button} · 再听一遍` }) : ({ glyph:'? ? ?', title:'What is this?', ipa:'', zh:`按 ${button} 说说看这是什么`, hint:'' }) });
   });
   const ux = (I2.x - C.x), uz = (I2.z - C.z), d = Math.hypot(ux, uz), nx = ux / d, nz = uz / d;
   const fx = C.x + nx * 19 + nz * 4, fz = C.z + nz * 19 - nx * 4;
@@ -1564,7 +1623,7 @@ function buildFarm() {
     const o = { A, i, x:p.x, z:p.z, lab:null }; animalObjs.push(o); refreshAnimalLabel(o);
     interacts.push({ pos:p, r:r + 2.6, kind:'animal', label:() => state.farm.st === 1 ? 'Is it this animal? 是它吗？' : `Hear "${A.w}" again 再听一遍`, action:() => onAnimal(o) });
     infos.push({ key:'A' + A.w, pos:p, r:r + 3.4, say:() => `${A.w}. ${A.ex}${A.sound ? ' It says ' + A.sound.replace('!', '') + '.' : ''}`,
-      show:() => ({ glyph:A.w, title:A.sound ? `It says “${A.sound}”` : '', ipa:A.ipa, zh:A.zh, ex:A.ex, hint:state.farm.st === 1 ? 'E · 选这个动物' : 'E · 再听一遍' }),
+      show:key => ({ glyph:A.w, title:A.sound ? `It says “${A.sound}”` : '', ipa:A.ipa, zh:A.zh, ex:A.ex, hint:`${key} · ${state.farm.st === 1 ? '选这个动物' : '再听一遍'}` }),
       onSee:() => { discover('words', A.w); refreshAnimalLabel(o); } });
   });
   // Farmer Joe near the entry
@@ -1785,15 +1844,51 @@ function buildSky() {
 }
 
 /* ================= player ================= */
-const player = { g:person({ shirt:0xFF6B5B, pants:0x2F4858, hair:0x2B1B10, style:'short', hat:'explorer', pack:true }), x:0, z:24, y:0, vy:0, face:Math.PI, moving:0, walk:0, crown:null };
-scene.add(player.g);
-const shadowBlob = new THREE.Mesh(new THREE.CircleGeometry(.6, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:.18, depthWrite:false })); scene.add(shadowBlob);
-function giveCrown() { if (player.crown) return; const P = player.g.userData.P; P.head.children.slice().forEach(c => { if (c.geometry && (c.geometry.parameters?.radiusTop === .72 || c.geometry.parameters?.radiusTop === .38 || c.geometry.parameters?.radiusTop === .445)) c.visible = false; }); player.crown = crown(); player.crown.position.y = .45; P.head.add(player.crown); }
-const cam = { yaw:0, pitch:.42, dist:13, tx:0, tz:0 };
+const players = [], MAX_GAP = 18, PLAYER_RADIUS = .45;
+let player, partner;
+const cam = { yaw:0, pitch:.42, dist:13, tx:0, tz:0, framing:13 };
+function createPlayer(id, coop) {
+  const second = id === 2, color = second ? 0xFF8521 : 0x237BEA;
+  const g = person({ shirt:coop ? color : 0xFF6B5B, pants:0x2F4858, hair:second ? 0x713E21 : 0x2B1B10, style:'short', hat:'explorer',
+    pack:true, packColor:coop ? color : undefined, pocketColor:coop ? (second ? 0xBB4F14 : 0x164B9A) : undefined });
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.6, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:.18, depthWrite:false }));
+  scene.add(g, shadow);
+  const p = { id, g, shadow, x:-3, z:25, y:0, vy:0, face:Math.PI, moving:0, walk:0, crown:null, info:null, near:null,
+    prompt:second ? ui.prompt2 : ui.prompt, text:second ? ui.pText2 : ui.pText, tag:second ? ui.tag2 : ui.tag1, screen:new THREE.Vector3() };
+  players.push(p);
+  return p;
+}
+function giveCrown() {
+  for (const p of players) {
+    if (p.crown) continue;
+    const head = p.g.userData.P.head;
+    for (const c of head.children) if ([.72, .38, .445].includes(c.geometry?.parameters?.radiusTop)) c.visible = false;
+    p.crown = crown(); p.crown.position.y = .45; head.add(p.crown);
+  }
+}
+// Test the same ground and solid objects as walking, including on bridges and stepping stones.
+function clearLanding(x, z) {
+  return walkable(x, z) && !obstacles.some(o => (x - o.x) ** 2 + (z - o.z) ** 2 < (o.r + PLAYER_RADIUS) ** 2);
+}
+function recallPartner(announce = true) {
+  if (!partner || busy()) return;
+  let spot = null;
+  for (const r of [2.4, 1.8, 1.2, 3, 4]) {
+    for (let i = 0; i < 24; i++) {
+      const a = -cam.yaw + i * Math.PI / 12, x = player.x + r * Math.cos(a), z = player.z + r * Math.sin(a);
+      if (clearLanding(x, z) && clearLanding((x + player.x) / 2, (z + player.z) / 2)) { spot = { x, z }; break; }
+    }
+    if (spot) break;
+  }
+  // Even on a narrow path the leader's current footprint is walkable.
+  Object.assign(partner, spot || { x:player.x, z:player.z }, { face:player.face, y:0, vy:0, walk:0, moving:0, near:null, info:null });
+  partner.prompt.hidden = true;
+  if (announce) toast('2P is back!', '2P 已回到 1P 身边', 'good', 1.6);
+}
 
 /* ================= UI ================= */
 const ui = {};
-['hud','card','cGlyph','cTitle','cIpa','cZh','cEx','cHint','prompt','pText','toasts','banner','bLv','bName','bZh','dialog','dName','dSay','dEn','dZh','dQ','dOpts','dFb','dNext','lvl','islandName','islandZh','stars','chests','starPill','chestPill','qText','qGlyph','qSub','qListen','modal','mBox','title','nameIn','startBtn','newBtn','hint','joy','knob','actBtn','jumpBtn','bookBtn','currBtn','setBtn','minimap'].forEach(id => ui[id] = document.getElementById(id));
+['hud','card','cWho','cGlyph','cTitle','cIpa','cZh','cEx','cHint','prompt','pText','prompt2','pText2','tag1','tag2','regroup','toasts','banner','bLv','bName','bZh','dialog','dName','dSay','dEn','dZh','dQ','dOpts','dFb','dNext','lvl','islandName','islandZh','stars','chests','starPill','chestPill','qText','qGlyph','qSub','qListen','modal','mBox','title','nameIn','startBtn','duoBtn','newBtn','hint','joy','knob','actBtn','jumpBtn','bookBtn','currBtn','setBtn','minimap'].forEach(id => ui[id] = document.getElementById(id));
 function toast(en, zh, kind = '', life = 2.6) {
   const d = document.createElement('div'); d.className = 'toast ' + kind; d.style.setProperty('--life', life + 's');
   d.innerHTML = esc(en) + (zh ? `<span class="zh">${esc(zh)}</span>` : ''); ui.toasts.appendChild(d);
@@ -1805,8 +1900,18 @@ function bump(el) { el.classList.remove('pop'); void el.offsetWidth; el.classLis
 function addStars(n) { state.stars += n; ui.stars.textContent = state.stars; bump(ui.starPill); save(); }
 function refreshStats() { ui.stars.textContent = state.stars; ui.chests.textContent = `${Object.keys(state.chests).length}/${CHESTS.length}`; }
 function applySettings() { document.body.classList.toggle('nozh', !state.settings.zh); }
-function busy() { return Dialog.open || !ui.modal.hidden || mode !== 'play'; }
-function updateBusy() { ui.hud.classList.toggle('busy', Dialog.open || !ui.modal.hidden); }
+let inputReadyAt = 0, finishing = false;
+function guardInput() { if (partner) inputReadyAt = performance.now() + 240; }
+function busy() { return Dialog.open || !ui.modal.hidden || finishing || mode !== 'play'; }
+function updateBusy() {
+  ui.hud.classList.toggle('busy', busy());
+  guardInput();
+  if (busy()) {
+    resetControls();
+    for (const p of players) { p.near = p.info = null; p.prompt.hidden = true; }
+    ui.card.hidden = true; cardOwner = null;
+  }
+}
 
 function discover(kind, key) {
   if (state[kind][key]) return;
@@ -1833,11 +1938,16 @@ const Dialog = {
     const p = Speech.say(s.speak ? fmt(s.speak) : fmt(s.en), this.pitch());
     return s.q ? Speech.say(s.q, 1, { queue:true }) : p;
   },
-  advanceAfter(p, idx, minMs) { Promise.all([p, wait(minMs)]).then(() => wait(250)).then(() => { if (this.open && this.i === idx) this.next(); }); },
+  // A cancelled conversation may reopen at the very same question index.
+  advanceAfter(p, minMs) {
+    const step = this.step;
+    Promise.all([p, wait(minMs)]).then(() => wait(250)).then(() => { if (this.open && this.step === step) this.next(); });
+  },
   show() {
     const s = this.steps[this.i]; if (!s) return this.end();
+    this.step = Symbol(); guardInput();
     this.locked = false; this.first = true; ui.dFb.textContent = ''; ui.dOpts.innerHTML = ''; ui.dOpts.className = ''; ui.dQ.textContent = '';
-    const npc = this.npc, idx = this.i;
+    const npc = this.npc;
     // help: words of the prompt/question (+ options of conversation steps; quiz options stay unexplained so the answer isn't given away)
     const gTexts = s.order ? [s.cue, s.order] : [s.en, s.q].concat(!s.noLearn && s.opts ? s.opts.map(o => o[0]) : []);
     const dHelp = document.getElementById('dHelp'), dGloss = document.getElementById('dGloss');
@@ -1851,10 +1961,10 @@ const Dialog = {
       ui.dOpts.className = 'words';
       this.tiles = makeTiles(ui.dOpts, pieces, words.length, (seq, board) => {
         if (seq.join(' ') === s.order) {
-          board.win(); sfx.ok(); learnSentence(s.order, s.zh); if (this.first) { addStars(1); this.score++; }
+          this.locked = true; board.win(); sfx.ok(); learnSentence(s.order, s.zh); if (this.first) { addStars(1); this.score++; }
           ui.dFb.innerHTML = `<span style="color:#9FF0CE">✓ ${esc(s.order)} <span class="zh">${esc(s.zh)}</span></span>`;
-          this.advanceAfter(Speech.say(s.order), idx, 1200);
-        } else { this.first = false; sfx.bad(); board.shake(); ui.dFb.textContent = 'Not quite. 顺序不太对，再试试（点已放好的单词可以撤回）。'; setTimeout(() => board.reset(), 650); }
+          this.advanceAfter(Speech.say(s.order), 1200);
+        } else { this.first = false; sfx.bad(); board.shake(); ui.dFb.textContent = 'Not quite. 顺序不太对，再试试（点已放好的单词可以撤回）。'; board.resetAfter(650); }
       });
       return;
     }
@@ -1889,7 +1999,7 @@ const Dialog = {
       if (this.npc) burst(new THREE.Vector3(this.npc.x, 2.5, this.npc.z), 0xFFC845, 24, 4);
       ui.dFb.innerHTML = s.explain ? `<span style="color:#9FF0CE">✓ ${esc(s.explain)}</span>` : '';
       const line = s.answerSay ? fmt(s.answerSay) : hasCJK(o[0]) ? '' : fmt(o[0]);
-      this.advanceAfter(Speech.say(line), this.i, 1100);
+      this.advanceAfter(Speech.say(line), 1100);
     } else {
       this.first = false; b.classList.add('wrong'); b.disabled = true; sfx.bad();
       b.querySelector('.oz').textContent = hasCJK(o[0]) ? '' : fmt(o[1]);
@@ -1905,7 +2015,7 @@ const Dialog = {
     const cb = this.done; this.done = null; if (cb) cb(); updateQuest(); save();
   }
 };
-ui.dNext.onclick = () => Dialog.next();
+ui.dNext.onclick = () => { if (!ui.dNext.hidden && performance.now() >= inputReadyAt) Dialog.next(); };
 document.getElementById('dClose').onclick = () => Dialog.cancel();
 ui.dSay.onclick = () => { const s = Dialog.steps && Dialog.steps[Dialog.i]; if (s) Dialog.speakStep(s); };
 function learnSentence(en, zh) { if (!state.sentences[en]) state.sentences[en] = zh || ''; }
@@ -1915,8 +2025,10 @@ function say1(npc, en, zh, done) { Dialog.start(npc, [{ en, zh }], done); }
 function makeTiles(host, pieces, slots, onFull) {
   host.innerHTML = '<div class="tray"></div><div class="pool"></div>';
   const tray = host.querySelector('.tray'), pool = host.querySelector('.pool'), picked = [];
+  let resetTimer;
   const board = {
-    reset() { picked.length = 0; btns.forEach(b => b.disabled = false); tray.classList.remove('ok'); render(); },
+    reset() { if (this.done) return; picked.length = 0; btns.forEach(b => b.disabled = false); tray.classList.remove('ok'); render(); },
+    resetAfter(ms) { resetTimer = setTimeout(() => this.reset(), ms); },
     shake() { tray.classList.remove('shake'); void tray.offsetWidth; tray.classList.add('shake'); },
     win() { tray.classList.add('ok'); btns.forEach(b => b.disabled = true); this.done = true; },
     type(ch) { const b = btns.find((b, i) => !b.disabled && pieces[i].toLowerCase() === ch.toLowerCase()); if (b) b.click(); },
@@ -1924,9 +2036,11 @@ function makeTiles(host, pieces, slots, onFull) {
     hint(answer) { const nextCh = answer[picked.length]; const i = btns.findIndex((b, k) => !b.disabled && pieces[k] === nextCh); if (i >= 0) { btns[i].classList.remove('flash'); void btns[i].offsetWidth; btns[i].classList.add('flash'); } }
   };
   const btns = pieces.map((p, i) => { const b = document.createElement('button'); b.className = 'tile'; b.textContent = p;
-    b.onclick = () => { if (b.disabled || board.done) return; b.disabled = true; picked.push(i); sfx.tick(); render(); if (picked.length === slots) onFull(picked.map(j => pieces[j]), board); };
+    b.onclick = () => { if (b.disabled || board.done || picked.length >= slots) return; b.disabled = true; picked.push(i); sfx.tick(); render(); if (picked.length === slots) onFull(picked.map(j => pieces[j]), board); };
     pool.appendChild(b); return b; });
   function render() {
+    // Undo or Clear starts a new attempt, even before the previous error animation ends.
+    clearTimeout(resetTimer);
     tray.innerHTML = '';
     for (let s = 0; s < slots; s++) { const d = document.createElement('button'); const has = picked[s] != null; d.className = 'slot' + (has ? ' filled' : ''); d.textContent = has ? pieces[picked[s]] : '';
       d.onclick = () => { if (!has || board.done) return; const j = picked.splice(s, 1)[0]; btns[j].disabled = false; render(); }; tray.appendChild(d); }
@@ -1950,19 +2064,22 @@ function openSpelling(W) {
     <div class="row"><button class="btn ghost" id="spListen">▶ Listen 听</button><button class="btn ghost" id="spHint">Hint 提示</button><button class="btn ghost" id="spClear">Clear 清空</button></div>
     <p class="zh" style="text-align:center;font-size:13px;margin:12px 0 0">也可以直接用键盘打字，Backspace 撤回</p>`,
     e => { if (/^Key[A-Z]$/.test(e.code)) board.type(e.code.slice(3)); else if (e.code === 'Backspace') board.back(); });
-  const board = makeTiles(document.getElementById('spellTiles'), shuffle(letters.concat(extra)), letters.length, (seq, b) => {
+  const tiles = document.getElementById('spellTiles');
+  const board = makeTiles(tiles, shuffle(letters.concat(extra)), letters.length, (seq, b) => {
     if (seq.join('') === W.w) {
       b.win(); sfx.ok(); Speech.say(`${W.w}. ${W.w.toUpperCase().split('').join(', ')}. ${W.w}!`);
       const first = !state.spelled[W.w]; state.spelled[W.w] = 1; if (first) addStars(2);
       const o = wordObjs[W.w]; burst(new THREE.Vector3(o.x, 2, o.z), 0x7FE0C9, 40, 6); refreshWordLabel(W.w);
       toast(`✓ ${W.w} — ${W.zh}`, first ? '拼写正确！+2 ★' : '拼写正确！', 'good');
-      setTimeout(() => { closeModal(); checkSpell(); }, 1300);
-    } else { sfx.bad(); b.shake(); setTimeout(() => b.reset(), 600); }
+      // Commit the bridge with the last word, before either player can start another conversation.
+      checkSpell();
+      setTimeout(() => { if (tiles.isConnected && !ui.modal.hidden) closeModal(); }, 1300);
+    } else { sfx.bad(); b.shake(); b.resetAfter(600); }
   });
   document.getElementById('spListen').onclick = () => Speech.say(W.w);
   document.getElementById('spHint').onclick = () => board.hint(letters);
   document.getElementById('spClear').onclick = () => board.reset();
-  setTimeout(() => Speech.say(W.w), 200);
+  setTimeout(() => { if (tiles.isConnected && !ui.modal.hidden) Speech.say(W.w); }, 200);
 }
 function openChest(o) {
   if (state.chests[o.i]) return;
@@ -1998,7 +2115,7 @@ function openChest(o) {
   const idHelp = document.getElementById('idHelp'), idGloss = document.getElementById('idGloss');
   idHelp.onclick = () => { const open = idGloss.hidden; if (open) renderGloss(idGloss, [idiom[0], idiom[2]], '例句里的单词（字面意思）· 点一下可以听'); idGloss.hidden = !open; idHelp.setAttribute('aria-pressed', String(open)); };
   document.getElementById('idOk').onclick = closeModal;
-  setTimeout(() => Speech.say(`${idiom[0]}. ${idiom[2]}`), 400);
+  setTimeout(() => { if (idHelp.isConnected && !ui.modal.hidden && !solved) Speech.say(`${idiom[0]}. ${idiom[2]}`); }, 400);
   if (all) giveCrown();
   save();
 }
@@ -2024,7 +2141,7 @@ function openSettings() {
     <div class="set"><label for="sVoice">English voice<small>自动朗读英文（浏览器语音）</small></label><input type="checkbox" id="sVoice" ${S.voice ? 'checked' : ''}></div>
     <div class="set"><label for="sSlow">Slow speech<small>放慢语速</small></label><input type="checkbox" id="sSlow" ${S.slow ? 'checked' : ''}></div>
     <div class="set"><label for="sSfx">Sound effects<small>音效</small></label><input type="checkbox" id="sSfx" ${S.sfx ? 'checked' : ''}></div>
-    <div class="keys"><b>WASD / ↑↓←→</b><span>移动</span><b>Shift</b><span>奔跑</span><b>Space</b><span>跳跃 · 对话中继续</span><b>E / Enter</b><span>互动 · 对话</span><b>1 2 3</b><span>选择回答</span><b>H</b><span>题目词汇帮助</span><b>鼠标拖动 / 滚轮</b><span>旋转视角 / 缩放</span><b>B</b><span>单词本</span></div>
+    <div class="keys">${partner ? `<b>1P</b><span>WASD 移动 · 空格跳 · E 互动 · 左 Shift 跑</span><b>2P</b><span>方向键移动 · / 跳 · Enter 互动 · 右 Shift 跑</span><b>R</b><span>召回 2P · 对话中重听</span>` : `<b>WASD / ↑↓←→</b><span>移动</span><b>Shift</b><span>奔跑</span><b>Space</b><span>跳跃 · 对话中继续</span><b>E / Enter</b><span>互动 · 对话</span>`}<b>1 2 3</b><span>选择回答</span><b>H</b><span>题目词汇帮助</span><b>鼠标拖动 / 滚轮</b><span>旋转视角 / 缩放</span><b>B</b><span>单词本</span></div>
     <div class="row" style="justify-content:space-between"><button class="btn ghost" id="sReset">Reset progress 重置进度</button><button class="btn primary" id="sDone">Done</button></div>`);
   const bind = (id, k) => document.getElementById(id).onchange = e => { S[k] = e.target.checked; applySettings(); save(); };
   bind('sZh', 'zh'); bind('sVoice', 'voice'); bind('sSlow', 'slow'); bind('sSfx', 'sfx');
@@ -2032,8 +2149,8 @@ function openSettings() {
   const rb = document.getElementById('sReset'); let armed = false;
   rb.onclick = () => { if (!armed) { armed = true; rb.textContent = '再点一次确认清空所有进度'; rb.style.background = '#8C2F25'; return; } store.del(SAVE_KEY); location.reload(); };
 }
-ui.bookBtn.onclick = () => { if (mode === 'play' && !Dialog.open) openBook(); };
-ui.setBtn.onclick = () => { if (mode === 'play' && !Dialog.open) openSettings(); };
+ui.bookBtn.onclick = () => { if (!busy()) openBook(); };
+ui.setBtn.onclick = () => { if (!busy()) openSettings(); };
 
 /* ================= curriculum bank ================= */
 // 题目来自 cn-math-taxonomy 国家课程标准题库（CC BY-NC 4.0），按 9 座岛的知识点分组
@@ -2061,7 +2178,7 @@ function startCurriculum(kp) {
   }));
   Dialog.start(null, steps, null, { review: true, name: `Curriculum · ${kp.name} ${kp.zh}` });
 }
-ui.currBtn.onclick = () => { if (mode === 'play' && !Dialog.open && ui.modal.hidden) openCurriculum(); };
+ui.currBtn.onclick = () => { if (!busy()) openCurriculum(); };
 
 /* ================= quests ================= */
 const HUNT_N = 12, SPELL_N = 8, COLOR_N = 8;
@@ -2079,6 +2196,13 @@ const prevLetter = L => LETTERS[LETTERS.indexOf(L) - 1];
 function huntMode(r) { return r < 4 ? 'upper' : r < 7 ? 'lower' : r < 10 ? 'audio' : 'next'; }
 function huntTargets() { const a = shuffle(LETTERS).slice(0, 10); return a.concat(shuffle(LETTERS.slice(1).filter(l => !a.includes(l))).slice(0, HUNT_N - 10)); }
 function huntLine(T, m) { return m === 'next' ? `What comes after ${prevLetter(T)}? Find it!` : `Find the letter ${T}!`; }
+// Another player can start a conversation or a new round before the praise finishes.
+function announceAfter(praise, quest, announce) {
+  const round = quest.round;
+  praise.then(() => wait(200)).then(() => {
+    if (!busy() && quest.round === round) announce();
+  });
+}
 function onLetter(L) {
   const h = state.hunt;
   if (h.st !== 1) { Speech.say(letterSpeech(L)); return; }
@@ -2089,7 +2213,7 @@ function onLetter(L) {
     h.round++;
     const p = Speech.say(`Yes! The letter ${L}.`);
     if (h.round >= h.targets.length) { h.st = 2; questDone(1, 'Letter hunt complete!', '字母寻宝完成！通往单词森林的桥升起来了。'); }
-    else p.then(() => wait(200)).then(announceHunt);
+    else announceAfter(p, h, announceHunt);
   } else { sfx.bad(); toast(`That's ${L} ${LI[L][0]}. Try again!`, `这是 ${L}，再找找看`, 'bad'); Speech.say(`That's the letter ${L}. Try again!`); }
   updateQuest(); save();
 }
@@ -2179,13 +2303,19 @@ function bankGarden(n) {
     () => { const [a, b] = shuffle(rndItem(OPPOSITES)); return mkQ(`What is the opposite of "${a}"?`, `${a} 的反义词是什么？`, b, others(b, oppAll.filter(x => x !== a)), { step:{ answerSay:`${a}, ${b}.` } }); },
   ], n);
 }
+let padCount = 0;
+const interactKeys = (zh = false) => {
+  const keys = partner ? ['E', 'Enter'] : ['E'];
+  if (padCount) keys.push('X');
+  return keys.join(zh ? ' 或 ' : ' or ');
+};
 function talkOliver(npc) {
   const n = Object.keys(state.spelled).length;
   if (state.spell.st === 2) return offerReview(npc, 'Hoo-hoo! Wonderful spelling! Want a word challenge?', '呼呼！拼得太棒了！来一组单词挑战吗？', bankWords);
   if (state.spell.st === 0) return Dialog.start(npc, [
     { en:"Hoo-hoo! I'm Oliver. Welcome to Word Woods.", zh:'呼呼！我是猫头鹰 Oliver。欢迎来到单词森林。' },
     { en:'Everything here has an English name. Look for the question marks!', zh:'这里的每样东西都有英文名字。找找头顶有问号的东西！' },
-    { en:'Walk close to learn the word, then press E to spell it.', zh:'走近就能学到单词，然后按 E 拼写它。' },
+    { en:`Walk close to learn the word, then press ${interactKeys()} to spell it.`, zh:`走近就能学到单词，然后按 ${interactKeys(true)} 拼写它。` },
     { en:"Spell eight words and I'll open the bridge to Color Garden.", zh:`拼对 ${SPELL_N} 个单词，我就打开去彩色花园的桥。` },
   ], () => { state.spell.st = 1; toast(`Quest started: Spell ${SPELL_N} words`, `任务开始：拼写 ${SPELL_N} 个单词`); checkSpell(); });
   say1(npc, `You have spelled ${n} of eight words. Keep going!`, `你已经拼对 ${n}/${SPELL_N} 个单词，继续加油！`);
@@ -2197,7 +2327,7 @@ function talkFiona(npc) {
     { en:"Hi! I'm Fiona the fox. I love colors and numbers!", zh:'嗨！我是狐狸 Fiona。我最爱颜色和数字！' },
     { en:'One, two, three, four, five, six. Red, blue, yellow, green!', zh:'一、二、三、四、五、六。红、蓝、黄、绿！' },
     { en:'Big means large. Small means little.', zh:'big 是“大”，small 是“小”。' },
-    { en:"I'll tell you what to find. Walk to it and press E!", zh:'我说要找什么，你走过去按 E 就行！' },
+    { en:`I'll tell you what to find. Walk to it and press ${interactKeys()}!`, zh:`我说要找什么，你走过去按 ${interactKeys(true)} 就行！` },
   ], () => { c.st = 1; c.round = 0; c.targets = shuffle(GROUPS.map((_, i) => i)).slice(0, COLOR_N); announceColor(); toast('Quest started: Find the things', '任务开始：按描述找东西'); });
   if (c.st === 1) { const g = GROUPS[c.targets[c.round]]; return say1(npc, `Please find ${phraseOf(g)}.`, `请找到：${phraseZh(g)}`, announceColor); }
   offerReview(npc, 'You are a color master! Want a numbers and colors challenge?', '你是颜色大师！来一组数字和颜色挑战吗？', bankGarden);
@@ -2213,7 +2343,7 @@ function onGroup(o) {
       const p = Speech.say(`Yes! ${o.key}!`);
       c.round++;
       if (c.round >= c.targets.length) { c.st = 2; questDone(IFm.level, 'Color quest complete!', '颜色任务完成！去动物农场的桥升起来了。'); }
-      else p.then(() => wait(200)).then(announceColor);
+      else announceAfter(p, c, announceColor);
     } else { sfx.bad(); discoverPhrase(o); toast(`No, this is ${o.key}.`, `不对，这是：${phraseZh(o.gd)}。再找找！`, 'bad', 3.2); Speech.say(`No. This is ${o.key}.`); }
     updateQuest(); save(); return;
   }
@@ -2233,7 +2363,7 @@ function talkJoe(npc) {
     { en:"Howdy, {name}! I'm Farmer Joe. Welcome to Animal Farm!", zh:'你好，{name}！我是农夫乔。欢迎来到动物农场！' },
     { en:'Every animal here is different. Some can swim, some can run fast, and some give us food.', zh:'这里每种动物都不一样：有的会游泳，有的跑得快，有的给我们提供食物。' },
     { en:'Walk close to an animal to learn its name.', zh:'走近动物就能学到它的名字。' },
-    { en:"I'll describe an animal. Read carefully, then find it and press E!", zh:'我来描述一种动物。仔细读，然后找到它按 E！' },
+    { en:`I'll describe an animal. Read carefully, then find it and press ${interactKeys()}!`, zh:`我来描述一种动物。仔细读，然后找到它按 ${interactKeys(true)}！` },
   ], () => { f.st = 1; f.round = 0; f.targets = shuffle(ANIMALS.map((_, i) => [i, (Math.random() * 2) | 0])); announceFarm(); toast('Quest started: Animal riddles', '任务开始：动物谜语（左上角看描述）'); });
   if (f.st === 1) { const t = f.targets[f.round]; return say1(npc, farmClueEn(t), farmClueZh(t), announceFarm); }
   offerReview(npc, 'Yee-haw! You know all my animals. Want an animal challenge?', '太棒了！你认识了所有动物。来一组动物挑战吗？', bankFarm);
@@ -2249,7 +2379,7 @@ function onAnimal(o) {
     const p = Speech.say(line);
     f.round++;
     if (f.round >= f.targets.length) { f.st = 2; questDone(I4.level, 'Animal riddles complete!', '动物谜语完成！去你好村的桥升起来了。'); }
-    else p.then(() => wait(200)).then(announceFarm);
+    else announceAfter(p, f, announceFarm);
   } else { sfx.bad(); toast(`This is a ${A.w}. Try again!`, `这是${A.zh}，再读读描述`, 'bad'); Speech.say(`This is a ${A.w}. Try again!`); }
   updateQuest(); save();
 }
@@ -2331,11 +2461,15 @@ let fireworksT = 0;
 function finale() {
   state.finished = true; state.npcs.rita = 1; save(); sfx.fanfare(); sfx.horn(); fireworksT = 16; takeoff.t = 0;
   const n = k => Object.keys(state[k]).length;
-  setTimeout(() => openModal(`<div class="mTop"><div><div class="mTag">Journey complete · 通关</div><div class="mTitle">Well done, ${esc(nameOf())}!</div></div><button class="x" aria-label="Close">✕</button></div>
+  finishing = true; updateBusy();
+  setTimeout(() => {
+    finishing = false;
+    openModal(`<div class="mTop"><div><div class="mTag">Journey complete · 通关</div><div class="mTitle">Well done, ${esc(nameOf())}!</div></div><button class="x" aria-label="Close">✕</button></div>
     <p style="font-weight:700;line-height:1.5;margin:12px 0 0">你从 26 个字母一路走到了真实的日常对话。<br><span class="zh">船票拿到了。宝箱、没去过的小岛和还没学的单词，都还可以继续探索。</span></p>
     <div class="stats"><div class="stat"><b>${state.stars}</b><span>Stars ★</span></div><div class="stat"><b>${n('letters')}/26</b><span>Letters</span></div><div class="stat"><b>${n('words')}/${WORDS.length + ANIMALS.length}</b><span>Words</span></div><div class="stat"><b>${n('phrases')}/${GROUPS.length}</b><span>Phrases</span></div><div class="stat"><b>${n('sentences')}</b><span>Sentences</span></div><div class="stat"><b>${n('chests')}/${CHESTS.length}</b><span>Chests</span></div></div>
-    <div class="row"><button class="btn ghost" id="fBook">Word Book 单词本</button><button class="btn primary" id="fOk">Keep exploring 继续探险</button></div>`), 900);
-  setTimeout(() => { const b = document.getElementById('fOk'); if (b) b.onclick = closeModal; const k = document.getElementById('fBook'); if (k) k.onclick = () => openBook('sentences'); }, 950);
+    <div class="row"><button class="btn ghost" id="fBook">Word Book 单词本</button><button class="btn primary" id="fOk">Keep exploring 继续探险</button></div>`);
+    $('#fOk').onclick = closeModal; $('#fBook').onclick = () => openBook('sentences');
+  }, 900);
 }
 
 /* ---- quest tracker ---- */
@@ -2349,12 +2483,13 @@ function updateQuest() {
     else if (h.st === 1) { const T = h.targets[h.round], m = huntMode(h.round), N = h.targets.length;
       t = m === 'audio' ? 'Listen and find the letter' : m === 'lower' ? 'Find the lowercase letter' : m === 'next' ? 'Which letter comes next?' : 'Find the letter';
       g = m === 'audio' ? '?' : m === 'lower' ? T.toLowerCase() : m === 'next' ? `${prevLetter(T)}→?` : T;
-      sub = `${m === 'audio' ? '只听发音，找到字母石按 E' : m === 'lower' ? '找到对应的字母石按 E' : m === 'next' ? `找到 ${prevLetter(T)} 后面的字母` : '走到这个字母石前按 E'} · ${h.round + 1}/${N}`; listen = true; }
+      const clue = m === 'audio' ? '只听发音，找到字母石' : m === 'lower' ? '找到对应的字母石' : m === 'next' ? `找到 ${prevLetter(T)} 后面的字母` : '走到这个字母石前';
+      sub = `${clue}按 ${interactKeys(true)} · ${h.round + 1}/${N}`; listen = true; }
     else { t = 'Cross the bridge to Word Woods'; sub = `桥在东北方向 · 找 Polly 可以做字母复习题`; }
   } else if (L === I2) {
     if (state.spell.st === 2) { t = 'Head to Color Garden'; sub = `已发现单词 ${nW}/${WORDS.length} · 找 Oliver 可以做单词复习题`; }
     else if (state.spell.st === 0 && nS < SPELL_N) { t = 'Talk to Oliver the owl'; sub = `在桥头附近 · 已发现单词 ${nW}/${WORDS.length}`; }
-    else { t = `Spell ${SPELL_N} words`; g = `${Math.min(nS, SPELL_N)}/${SPELL_N}`; sub = `走近有问号的东西，按 E 拼写`; }
+    else { t = `Spell ${SPELL_N} words`; g = `${Math.min(nS, SPELL_N)}/${SPELL_N}`; sub = `走近有问号的东西，按 ${interactKeys(true)} 拼写`; }
   } else if (L === I3) {
     const c = state.color;
     if (c.st === 0) { t = 'Talk to Fiona the fox'; sub = '她在桥头附近等你'; }
@@ -2418,64 +2553,138 @@ const keys = {};
 const joy = { x:0, y:0, id:null };
 let mode = 'title';
 addEventListener('keydown', e => {
-  if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter' && mode === 'title') ui.startBtn.click(); return; }
-  keys[e.code] = true;
-  if (mode !== 'play') return;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-  if (!ui.modal.hidden) { if (e.code === 'Escape') closeModal(); else if (modalKeys) modalKeys(e); return; }
-  if (Dialog.open) {
-    if (/^Digit[1-9]$/.test(e.code)) Dialog.choose(+e.code.slice(5) - 1);
-    else if (['Enter', 'Space', 'KeyE'].includes(e.code) && !ui.dNext.hidden) Dialog.next();
-    else if (e.code === 'KeyR') ui.dSay.click();
-    else if (e.code === 'Escape') Dialog.cancel();
-    else if (e.code === 'KeyH') { const h = document.getElementById('dHelp'); if (!h.hidden) h.click(); }
+  const code = e.code;
+  if (mode === 'title') {
+    if (e.target === ui.nameIn && code === 'Enter' && !e.repeat) ui.startBtn.click();
     return;
   }
-  if (e.repeat) return;
-  if (e.code === 'KeyE' || e.code === 'Enter') doInteract();
-  if (e.code === 'Space') doJump();
-  if (e.code === 'KeyB') openBook();
+  // Keep held movement keys and native button clicks out of the shared answer UI.
+  if (e.repeat) { if (code === 'Enter' || code === 'Space' || code.startsWith('Arrow') || code === 'Slash') e.preventDefault(); return; }
+  if (!ui.modal.hidden) {
+    if (code === 'Escape') closeModal();
+    else if (performance.now() < inputReadyAt && ['Enter', 'Space'].includes(code)) e.preventDefault();
+    else if (modalKeys) modalKeys(e);
+    return;
+  }
+  if (code === 'Space' || code.startsWith('Arrow') || (partner && code === 'Slash')) e.preventDefault();
+  if (Dialog.open) {
+    if (code === 'Enter' && (!ui.dNext.hidden || !ui.dialog.contains(e.target))) e.preventDefault();
+    if (/^Digit[1-9]$/.test(code)) Dialog.choose(+code.slice(5) - 1);
+    else if (code === 'Enter' || code === 'KeyE' || (!partner && code === 'Space')) ui.dNext.click();
+    else if (code === 'KeyR') ui.dSay.click();
+    else if (code === 'Escape') Dialog.cancel();
+    else if (code === 'KeyH') { const h = document.getElementById('dHelp'); if (!h.hidden) h.click(); }
+    return;
+  }
+  if (busy()) return;
+  if (code === 'Enter') e.preventDefault();
+  keys[code] = true;
+  if (code === 'KeyE') doInteract(player);
+  if (code === 'Enter') doInteract(partner || player);
+  if (code === 'Space') doJump(player);
+  if (partner && code === 'Slash') doJump(partner);
+  if (partner && code === 'KeyR') recallPartner();
+  if (code === 'KeyB') openBook();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let drag = null;
-canvas.addEventListener('pointerdown', e => { if (drag) return; drag = { id:e.pointerId, x:e.clientX, y:e.clientY }; canvas.setPointerCapture(e.pointerId); });
+function resetControls() {
+  for (const k in keys) keys[k] = false;
+  drag = null; joy.id = null; joy.x = joy.y = 0; ui.knob.style.transform = '';
+}
+addEventListener('blur', resetControls);
+canvas.addEventListener('pointerdown', e => { if (drag || busy()) return; drag = { id:e.pointerId, x:e.clientX, y:e.clientY }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .004, .12, 1.25); });
 const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = clamp(cam.dist + e.deltaY * .012, 6, 28); }, { passive:false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (!busy()) cam.dist = clamp(cam.dist + e.deltaY * .012, 6, 28); }, { passive:false });
 ui.joy.addEventListener('pointerdown', e => { joy.id = e.pointerId; ui.joy.setPointerCapture(e.pointerId); moveJoy(e); });
 ui.joy.addEventListener('pointermove', e => { if (joy.id === e.pointerId) moveJoy(e); });
 const endJoy = e => { if (joy.id === e.pointerId) { joy.id = null; joy.x = joy.y = 0; ui.knob.style.transform = ''; } };
 ui.joy.addEventListener('pointerup', endJoy); ui.joy.addEventListener('pointercancel', endJoy);
 function moveJoy(e) { const r = ui.joy.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - r.left - R, dy = e.clientY - r.top - R; const d = Math.hypot(dx, dy); if (d > R * .8) { dx *= R * .8 / d; dy *= R * .8 / d; } joy.x = dx / (R * .8); joy.y = dy / (R * .8); ui.knob.style.transform = `translate(${dx}px,${dy}px)`; }
-ui.actBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play' && !busy()) doInteract(); });
-ui.jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play' && !busy()) doJump(); });
-ui.prompt.addEventListener('click', () => { if (mode === 'play' && !busy()) doInteract(); });
+ui.actBtn.addEventListener('pointerdown', e => { e.preventDefault(); doInteract(player); });
+ui.jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); doJump(player); });
+ui.prompt.onclick = () => doInteract(player);
+ui.prompt2.onclick = () => doInteract(partner);
 const isTouch = matchMedia('(pointer: coarse)').matches;
 if (!isTouch) document.body.classList.add('notouch');
 if (isTouch) ui.hint.style.display = 'none';
 
-let nearInteract = null;
-function doInteract() { if (nearInteract) { Audio.init(); nearInteract.action(); } }
-function doJump() { if (player.y <= .001) { player.vy = 7.5; sfx.jump(); } }
+function doInteract(p) {
+  if (busy() || !p?.near || performance.now() < inputReadyAt) return;
+  const it = p.near;
+  if (it.enabled && !it.enabled()) return;
+  guardInput(); Audio.init();
+  it.action();
+  if (!busy() && p.info) showCard(p);
+}
+function doJump(p) { if (!busy() && p.y <= .001) { p.vy = 7.5; sfx.jump(); } }
+
+const singleHint = ui.hint.textContent;
+function updateHints() {
+  const keys = partner ? '1P · WASD / 空格 / E　 2P · 方向键 / 斜杠 / Enter　 R 召回 2P · 共用进度' : singleHint;
+  ui.hint.textContent = padCount ? '左摇杆移动 · 右摇杆视角 · A 跳 · X 互动 · RT 跑 · LB 单词本 · RB 设置 · ☰ 题库' : keys;
+  if (curLand) updateQuest();
+}
+const pads = window.createIslandPads?.({
+  duo: () => !!partner,
+  panel() {
+    if (mode === 'title') return ui.title;
+    if (!ui.modal.hidden) return ui.mBox.querySelector('#spellTiles .tray.ok') ? undefined : ui.mBox;
+    if (Dialog.open) return Dialog.locked ? undefined : ui.dialog;
+    return busy() ? undefined : null;
+  },
+  primary: '#startBtn, #dNext, .opt, .tile, #idOk, [data-kp], [data-tab], #fOk, #sDone',
+  canConfirm: () => performance.now() >= inputReadyAt,
+  changed(n) {
+    padCount = n;
+    ui.regroup.textContent = n ? 'Stay together · 靠近队友或按 R / Y 召回 2P' : 'Stay together · 靠近队友或按 R 召回 2P';
+    updateHints();
+    ui.prompt.querySelector('kbd').textContent = n && (!partner || n === 2) ? 'E / X' : 'E';
+    ui.prompt2.querySelector('kbd').textContent = n ? 'Enter / X' : 'Enter';
+    if (cardOwner?.info) showCard(cardOwner);
+    if (mode === 'play') toast(n ? `Controller · ${partner && n === 1 ? '2P' : n === 2 && partner ? '1P + 2P' : '1P'}` : 'Controller disconnected', n ? 'A 跳 · X 互动 · RT 奔跑 · Y 集合' : '手柄已断开，可继续用键盘操作');
+  },
+  look(dx, dy) {
+    cam.yaw -= dx * 2.4;
+    cam.pitch = clamp(cam.pitch + dy * 1.5, .12, 1.25);
+  },
+  play({ id, tap }) {
+    const p = players[id];
+    if (tap(0)) doJump(p);
+    if (tap(2)) doInteract(p);
+    else if (tap(3)) recallPartner();
+    else if (tap(4)) openBook();
+    else if (tap(5)) openSettings();
+    else if (tap(9)) openCurriculum();
+  },
+  back() {
+    if (!ui.modal.hidden) closeModal();
+    else if (Dialog.open) Dialog.cancel();
+  },
+});
 
 /* ================= main loop ================= */
-let lastT = performance.now() / 1000, T = 0, curInfo = null, lastSaid = {}, hintTimer = 0;
+let lastT = performance.now() / 1000, T = 0, cardOwner = null, lastSaid = {}, hintTimer = 0;
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
-function updatePlayer(dt) {
+function updatePlayer(player, other, dt) {
+  const first = player.id === 1, arrows = !partner || !first;
   let fwd = 0, str = 0;
-  if (mode === 'play' && !busy()) {
-    if (keys.KeyW || keys.ArrowUp) fwd += 1; if (keys.KeyS || keys.ArrowDown) fwd -= 1;
-    if (keys.KeyA || keys.ArrowLeft) str -= 1; if (keys.KeyD || keys.ArrowRight) str += 1;
-    fwd -= joy.y; str += joy.x;
-  }
+  if ((first && keys.KeyW) || (arrows && keys.ArrowUp)) fwd++;
+  if ((first && keys.KeyS) || (arrows && keys.ArrowDown)) fwd--;
+  if ((first && keys.KeyA) || (arrows && keys.ArrowLeft)) str--;
+  if ((first && keys.KeyD) || (arrows && keys.ArrowRight)) str++;
+  if (first) { fwd -= joy.y; str += joy.x; }
+  const pad = pads?.slots[player.id - 1];
+  if (pad) { fwd -= pad.y; str += pad.x; }
   let mag = Math.hypot(fwd, str); if (mag > 1) { fwd /= mag; str /= mag; mag = 1; }
   const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
   const mx = -sy * fwd + cy * str, mz = -cy * fwd - sy * str;
-  const spd = (keys.ShiftLeft || keys.ShiftRight ? 11.5 : 7) * mag;
+  const sprint = pad?.run || (first && keys.ShiftLeft) || (arrows && keys.ShiftRight);
+  const spd = (sprint ? 11.5 : 7) * mag;
   if (mag > .05) {
     const ox = player.x, oz = player.z, step = spd * dt;
     const nx = player.x + mx / mag * step, nz = player.z + mz / mag * step;
@@ -2483,7 +2692,18 @@ function updatePlayer(dt) {
     else if (walkable(nx, player.z)) player.x = nx;
     else if (walkable(player.x, nz)) player.z = nz;
     let hit = null;
-    const pushOut = () => { for (const o of obstacles) { const dx = player.x - o.x, dz = player.z - o.z, rr = o.r + .45; if (Math.abs(dx) > rr || Math.abs(dz) > rr) continue; const d = Math.hypot(dx, dz); if (d < rr && d > .0001) { const px = o.x + dx / d * rr, pz = o.z + dz / d * rr; if (walkable(px, pz)) { player.x = px; player.z = pz; hit = o; } } } };
+    const pushOut = () => {
+      for (const o of obstacles) {
+        const dx = player.x - o.x, dz = player.z - o.z, rr = o.r + PLAYER_RADIUS;
+        if (Math.abs(dx) > rr || Math.abs(dz) > rr) continue;
+        const d = Math.hypot(dx, dz);
+        if (d < rr && d > .0001) {
+          const px = o.x + dx / d * rr, pz = o.z + dz / d * rr;
+          if (walkable(px, pz)) { player.x = px; player.z = pz; hit = o; }
+          else { player.x = ox; player.z = oz; }
+        }
+      }
+    };
     pushOut();
     // walking straight into something: slide around its edge (toward the side the stick leans, right by default)
     if (hit && Math.hypot(player.x - ox, player.z - oz) < step * .3) {
@@ -2491,50 +2711,109 @@ function updatePlayer(dt) {
       if (tx * mx + tz * mz < -.01 * mag) { tx = -tx; tz = -tz; }
       if (walkable(ox + tx * step, oz + tz * step)) { player.x = ox + tx * step; player.z = oz + tz * step; pushOut(); }
     }
+    if (other) {
+      // Constrain only radial motion so either explorer can turn back or walk along the limit.
+      const dx = player.x - other.x, dz = player.z - other.z, gap = Math.hypot(dx, dz);
+      const limit = clamp(gap, 2 * PLAYER_RADIUS, MAX_GAP);
+      if (gap !== limit) {
+        const scale = limit / (gap || 1), x = other.x + dx * scale, z = other.z + dz * scale;
+        if (gap && clearLanding(x, z)) { player.x = x; player.z = z; }
+        else { player.x = ox; player.z = oz; }
+      }
+    }
     player.face = angLerp(player.face, Math.atan2(mx, mz), Math.min(1, dt * 12));
-    player.walk += dt * spd * 1.35; player.moving = Math.min(1, player.moving + dt * 6);
-    if (hintTimer >= 0) { hintTimer += dt; if (hintTimer > 6) { ui.hint.classList.add('fade'); hintTimer = -1; } }
-  } else player.moving = Math.max(0, player.moving - dt * 6);
+    if (other && Math.hypot(player.x - ox, player.z - oz) < .001) mag = 0;
+    if (mag) player.walk += dt * spd * 1.35;
+  }
+  player.moving = clamp(player.moving + (mag > .05 ? 1 : -1) * dt * 6, 0, 1);
   player.vy -= 22 * dt; player.y = Math.max(0, player.y + player.vy * dt); if (player.y === 0) player.vy = 0;
-  const onBridge = !landAt(player.x, player.z, .2);
-  const base = onBridge ? .2 : .1;
-  player.g.position.set(player.x, base + player.y, player.z); player.g.rotation.y = player.face;
+  const base = other ? groundHeight(player.x, player.z) : (landAt(player.x, player.z, .2) ? .1 : .2);
+  const shoeOffset = other ? .04 : 0;
+  player.g.position.set(player.x, base + shoeOffset + player.y, player.z); player.g.rotation.y = player.face;
   const P = player.g.userData.P, s = Math.sin(player.walk) * .7 * player.moving;
   P.legL.rotation.x = s; P.legR.rotation.x = -s; P.armL.rotation.x = -s * .8; P.armR.rotation.x = s * .8;
   P.body.position.y = Math.abs(Math.cos(player.walk)) * .08 * player.moving;
   if (player.y > 0) { P.armL.rotation.z = -.9; P.armR.rotation.z = .9; } else { P.armL.rotation.z = -.12; P.armR.rotation.z = .12; }
-  shadowBlob.position.set(player.x, base + .02, player.z); shadowBlob.scale.setScalar(1 - Math.min(.5, player.y * .15));
+  player.shadow.position.set(player.x, base + .02, player.z); player.shadow.scale.setScalar(1 - Math.min(.5, player.y * .15));
 }
 function updateCamera(dt) {
-  const tx = player.x, tz = player.z;
+  const tx = partner ? (player.x + partner.x) / 2 : player.x, tz = partner ? (player.z + partner.z) / 2 : player.z;
+  const ty = 1.7 + (partner ? (player.y + partner.y) * .2 : player.y * .4);
   cam.tx += (tx - cam.tx) * Math.min(1, dt * 8); cam.tz += (tz - cam.tz) * Math.min(1, dt * 8);
-  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  camera.position.set(cam.tx + Math.sin(cam.yaw) * cp * cam.dist, 1.6 + sp * cam.dist + player.y * .4, cam.tz + Math.cos(cam.yaw) * cp * cam.dist);
-  camera.lookAt(cam.tx, 1.7 + player.y * .4, cam.tz);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+  let dist = cam.dist;
+  if (partner) {
+    // Fit both pairs of feet and hats inside the perspective view, leaving room for the HUD.
+    const slope = Math.tan(camera.fov * Math.PI / 360);
+    let fit = 10;
+    for (const p of players) {
+      const dx = p.x - cam.tx, dz = p.z - cam.tz, along = dx * sy + dz * cy;
+      const width = (Math.abs(dx * cy - dz * sy) + .85) / (slope * camera.aspect * .72);
+      for (const h of [0, 3.25]) {
+        const dy = p.g.position.y + h - ty, depth = along * cp + dy * sp;
+        const height = Math.abs(dy * cp - along * sp) / (slope * .56);
+        fit = Math.max(fit, depth + Math.max(width, height));
+      }
+    }
+    cam.framing += (Math.max(fit + 1, dist) - cam.framing) * Math.min(1, dt * 6);
+    dist = cam.framing = Math.max(fit, cam.framing);
+  }
+  camera.position.set(cam.tx + sy * cp * dist, ty + sp * dist - (partner ? 0 : .1), cam.tz + cy * cp * dist);
+  camera.lookAt(cam.tx, ty, cam.tz);
+  if (partner) positionTags();
+}
+function positionTags() {
+  camera.updateMatrixWorld();
+  for (const p of players) {
+    const v = p.screen.copy(p.g.position); v.y += 3.05; v.project(camera);
+    v.x = (v.x + 1) * innerWidth / 2; v.y = (1 - v.y) * innerHeight / 2 - 8;
+  }
+  const a = player.screen, b = partner.screen;
+  if (Math.abs(a.x - b.x) < 46 && Math.abs(a.y - b.y) < 34) {
+    const mid = (a.x + b.x) / 2, side = a.x <= b.x ? 23 : -23;
+    a.x = mid - side; b.x = mid + side;
+  }
+  for (const p of players) p.tag.style.transform = `translate3d(${Math.round(p.screen.x)}px,${Math.round(p.screen.y)}px,0) translate(-50%,-100%)`;
+}
+function nearest(p, list) {
+  let best = null, bd = Infinity;
+  for (const it of list) {
+    if (it.enabled && !it.enabled()) continue;
+    const d = (p.x - it.pos.x) ** 2 + (p.z - it.pos.z) ** 2;
+    if (d < it.r * it.r && d < bd) { bd = d; best = it; }
+  }
+  return best;
 }
 function updateProximity() {
-  if (mode !== 'play') return;
-  let best = null, bd = 1e9;
-  for (const it of interacts) { if (it.enabled && !it.enabled()) continue; const d = Math.hypot(player.x - it.pos.x, player.z - it.pos.z); if (d < it.r && d < bd) { bd = d; best = it; } }
-  nearInteract = best;
-  if (best && !busy()) { ui.prompt.hidden = false; ui.pText.textContent = best.label(); } else ui.prompt.hidden = true;
-  let info = null; bd = 1e9;
-  for (const f of infos) { const d = Math.hypot(player.x - f.pos.x, player.z - f.pos.z); if (d < f.r && d < bd) { bd = d; info = f; } }
-  if (busy()) { ui.card.hidden = true; curInfo = null; return; }
-  if (info !== curInfo) {
-    curInfo = info;
-    if (!info) { ui.card.hidden = true; return; }
+  // Both discoveries count. The latest arrival gets the shared vocabulary card.
+  for (const p of players) {
+    p.near = nearest(p, interacts); p.prompt.hidden = !p.near;
+    if (p.near) {
+      const label = p.near.label();
+      if (p.text.textContent !== label) p.text.textContent = label;
+    }
+    const info = nearest(p, infos);
+    if (p.info === info) continue;
+    p.info = info;
+    if (!info) continue;
     if (info.onSee) info.onSee();
     const now = performance.now(), sayTxt = info.say();
     if (sayTxt && (!lastSaid[info.key] || now - lastSaid[info.key] > 7000)) { Speech.say(sayTxt, 1, { low:true }); lastSaid[info.key] = now; }
-    renderCard(info.show());
+    showCard(p);
+  }
+  if (cardOwner && !cardOwner.info) {
+    const next = players.find(p => p.info);
+    if (next) showCard(next);
+    else { cardOwner = null; ui.card.hidden = true; }
   }
 }
-function renderCard(c) {
+function showCard(p) {
+  cardOwner = p;
+  const c = p.info.show(p.prompt.querySelector('kbd').textContent);
+  ui.cWho.textContent = `${p.id}P`; ui.cWho.classList.toggle('second', p === partner);
   ui.card.hidden = false; ui.cGlyph.textContent = c.glyph; ui.cTitle.textContent = c.title || ''; ui.cTitle.hidden = !c.title;
   ui.cIpa.textContent = c.ipa || ''; ui.cIpa.hidden = !c.ipa; ui.cZh.textContent = c.zh || ''; ui.cEx.textContent = c.ex || ''; ui.cEx.hidden = !c.ex; ui.cHint.textContent = c.hint || ''; ui.cHint.hidden = !c.hint;
 }
-function refreshCard() { if (curInfo && !ui.card.hidden) renderCard(curInfo.show()); }
 
 // minimap
 const mm = ui.minimap, mctx = mm.getContext('2d');
@@ -2558,6 +2837,20 @@ function drawMap() {
   }
   for (const k in npcs) { const n = npcs[k]; if (!n.task()) continue; const L = ISLANDS[n.island]; if (L.level > state.unlocked) continue; mctx.fillStyle = '#FFC845'; mctx.strokeStyle = '#0B2530'; mctx.lineWidth = 1; mctx.beginPath(); mctx.arc(X(n.x), Z(n.z), 3, 0, 7); mctx.fill(); mctx.stroke(); }
   const px = X(player.x), pz = Z(player.z), f = player.face;
+  if (partner) {
+    // At world-map scale a pair can share one pixel. Separate the dots around their midpoint.
+    const dx = X(partner.x) - px, dz = Z(partner.z) - pz, d = Math.hypot(dx, dz);
+    const radius = Math.max(5, d / 2), ux = d ? dx / d * radius : radius, uz = d ? dz / d * radius : 0;
+    // Shift the pair together so separation at a coastline cannot push one dot off the canvas.
+    const x = clamp(px + dx / 2, 5 + Math.abs(ux), cw - 5 - Math.abs(ux));
+    const z = clamp(pz + dz / 2, 5 + Math.abs(uz), ch - 5 - Math.abs(uz));
+    for (const p of players) {
+      const sign = p === player ? -1 : 1;
+      mctx.fillStyle = p === player ? '#1464CE' : '#FF942F'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5;
+      mctx.beginPath(); mctx.arc(x + ux * sign, z + uz * sign, 4, 0, 2 * Math.PI); mctx.fill(); mctx.stroke();
+    }
+    return;
+  }
   mctx.save(); mctx.translate(px, pz); mctx.rotate(-f + Math.PI); mctx.fillStyle = '#FF6B5B'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.2;
   mctx.beginPath(); mctx.moveTo(0, -6); mctx.lineTo(4.5, 4.5); mctx.lineTo(0, 2.5); mctx.lineTo(-4.5, 4.5); mctx.closePath(); mctx.fill(); mctx.stroke(); mctx.restore();
 }
@@ -2565,12 +2858,18 @@ function drawMap() {
 let fwTimer = 0, mapTimer = 0;
 function frame() {
   const now = performance.now() / 1000; const dt = Math.min(.05, now - lastT); lastT = now; T += dt;
+  pads?.poll(dt);
   updateWater(T);
   for (const f of foams) f.material.opacity = .3 + Math.sin(T * 1.4) * .12;
   for (const c of clouds) { c.c.position.x += c.v * dt; if (c.c.position.x > 240) c.c.position.x = -240; }
   for (const a of animators) a(T, dt);
-  for (const k in npcs) { const n = npcs[k]; if (n.model.userData.anim) n.model.userData.anim(T); const P = n.model.userData.P; const d = Math.hypot(player.x - n.x, player.z - n.z);
-    const target = d < 7 ? Math.atan2(player.x - n.x, player.z - n.z) : n.baseFace; n.model.rotation.y = angLerp(n.model.rotation.y, target, Math.min(1, dt * 4));
+  for (const k in npcs) { const n = npcs[k]; if (n.model.userData.anim) n.model.userData.anim(T); const P = n.model.userData.P;
+    let target = n.baseFace, closest = 7;
+    for (const p of players) {
+      const d = Math.hypot(p.x - n.x, p.z - n.z);
+      if (d < closest) { closest = d; target = Math.atan2(p.x - n.x, p.z - n.z); }
+    }
+    n.model.rotation.y = angLerp(n.model.rotation.y, target, Math.min(1, dt * 4));
     if (P) { P.body.position.y = Math.sin(T * 2 + n.x) * .03; P.armR.rotation.z = .12 + (Dialog.open && Dialog.npc === n ? Math.abs(Math.sin(T * 5)) * .6 : 0); }
     const t = n.task(); n.ex.visible = t && (ISLANDS[n.island].level <= state.unlocked); n.ex.position.y = n.lab.position.y + .9 + Math.sin(T * 3) * .12; }
   for (const L of LETTERS) { const o = letterObjs[L]; o.sp.position.y = 2.6 + Math.sin(T * 1.6 + o.ph) * .18; }
@@ -2581,12 +2880,28 @@ function frame() {
   if (mode === 'title') {
     const a = T * .06; camera.position.set(Math.sin(a) * 46, 20, Math.cos(a) * 46 - 8); camera.lookAt(0, 2, -6);
   } else {
-    updatePlayer(dt); updateCamera(dt); updateProximity();
-    const L = landAt(player.x, player.z, 1.5); if (L && L !== curLand) setLand(L);
+    if (!busy()) {
+      updatePlayer(player, partner, dt);
+      if (partner) {
+        updatePlayer(partner, player, dt);
+        ui.regroup.hidden = Math.hypot(player.x - partner.x, player.z - partner.z) < MAX_GAP - .65;
+      }
+      if (hintTimer >= 0 && players.some(p => p.moving > 0)) {
+        hintTimer += dt; if (hintTimer > 6) { ui.hint.classList.add('fade'); hintTimer = -1; }
+      }
+      for (const p of players) {
+        const land = landAt(p.x, p.z, 1.5);
+        if (land && land !== p.land) setLand(land);
+        p.land = land;
+      }
+      if (partner && !players.some(p => p.land === curLand)) setLand(player.land || partner.land);
+      updateProximity();
+    }
+    updateCamera(dt);
     mapTimer -= dt; if (mapTimer <= 0) { drawMap(); mapTimer = .1; }
     saveTimer += dt; if (saveTimer > 3) { saveTimer = 0; state.pos = [+player.x.toFixed(2), +player.z.toFixed(2)]; save(); }
   }
-  const fx = mode === 'title' ? 0 : player.x, fz = mode === 'title' ? 0 : player.z;
+  const fx = mode === 'title' ? 0 : cam.tx, fz = mode === 'title' ? 0 : cam.tz;
   sunLight.position.set(fx + 30, 55, fz + 22); sunLight.target.position.set(fx, 0, fz);
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
@@ -2599,28 +2914,39 @@ function buildWorld() {
   buildAlphabet(); buildWoods(); buildGarden(); buildFarm(); buildVillage(); buildHarbor(); buildSchool(); buildPark(); buildAirport(); buildIslets(); buildChests(); buildSky();
   for (let i = 0; i < state.unlocked && i < bridges.length; i++) openBridge(bridges[i], true);
   LETTERS.forEach(L => { if (state.letters[L]) letterObjs[L].cap.material = M(0xFFC845, { emissive:0xFFC845, emissiveIntensity:.3 }); });
-  if (Object.keys(state.chests).length === CHESTS.length) giveCrown();
 }
-function startGame() {
+function startGame(coop) {
+  if (mode !== 'title') return;
   Audio.init(); Speech.init(); Speech.unlock();
   const nm = ui.nameIn.value.trim().replace(/[^A-Za-z .'-]/g, ''); if (nm) state.name = nm.slice(0, 14);
   if (!state.name) state.name = 'Alex';
   mode = 'play'; ui.title.hidden = true; ui.hud.classList.remove('off');
-  if (state.pos && walkable(state.pos[0], state.pos[1])) { player.x = state.pos[0]; player.z = state.pos[1]; } else { player.x = -3; player.z = 25; player.face = Math.PI; }
+  player = createPlayer(1, coop);
+  if (state.pos && walkable(state.pos[0], state.pos[1])) [player.x, player.z] = state.pos;
   cam.tx = player.x; cam.tz = player.z; cam.yaw = player.face - Math.PI;
+  if (coop) {
+    document.body.classList.add('duo');
+    partner = createPlayer(2, true); recallPartner(false);
+    cam.tx = (player.x + partner.x) / 2; cam.tz = (player.z + partner.z) / 2; cam.pitch = .6;
+    updateHints();
+    ui.minimap.setAttribute('aria-label', 'Map · 1P 蓝色 · 2P 橙色');
+  }
+  if (Object.keys(state.chests).length === CHESTS.length) giveCrown();
   applySettings(); refreshStats();
   const L = landAt(player.x, player.z, 1.5) || I1; lastBannerKey = ''; curLand = null; setLand(L);
   if (state.hunt.st === 0) setTimeout(() => toast(`Hi ${nameOf()}! Walk to Polly the parrot.`, '先去找岛中央的鹦鹉 Polly（头上有 !）', '', 4), 1800);
   save();
 }
-ui.startBtn.onclick = startGame;
+ui.startBtn.onclick = () => startGame(false);
+ui.duoBtn.onclick = () => startGame(true);
 ui.newBtn.onclick = () => { store.del(SAVE_KEY); location.reload(); };
 if (saved && saved.name) { ui.nameIn.value = saved.name; ui.newBtn.hidden = false; }
 
 (async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load('600 64px "Fredoka"'), document.fonts.load('700 16px "Nunito"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   buildWorld();
-  ui.startBtn.disabled = false; ui.startBtn.textContent = saved && saved.name ? 'Continue 继续' : 'Start 出发';
+  ui.startBtn.disabled = ui.duoBtn.disabled = false;
+  ui.startBtn.textContent = saved && saved.name ? 'Continue 单人继续' : 'Start 单人出发';
   requestAnimationFrame(frame);
 })();
 })();
