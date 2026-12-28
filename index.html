@@ -2,6 +2,12 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <title>Word Isles</title>
+<meta name="theme-color" content="#0d3540">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="单词群岛">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -393,9 +399,9 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="curriculum.js?v=books-1"></script>
-<script src="gamepad.js?v=model-4"></script>
-<script src="island-play.js?v=model-6"></script>
-<script src="minigames.js?v=model-4"></script>
+<script src="gamepad.js?v=tablet-4"></script>
+<script src="island-play.js?v=tablet-5"></script>
+<script src="minigames.js?v=tablet-4"></script>
 <script>
 (() => {
 'use strict';
@@ -2791,10 +2797,12 @@ function updatePlayer(player, other, dt) {
   if (first) { fwd -= joy.y; str += joy.x; }
   const pad = pads?.slots[player.id - 1];
   if (pad) { fwd -= pad.y; str += pad.x; }
+  const touch=window.islandTablet.movement(player.id-1,player,cam.yaw,fwd||str,dt);
+  if(touch){fwd+=touch.y;str+=touch.x;}
   let mag = Math.hypot(fwd, str); if (mag > 1) { fwd /= mag; str /= mag; mag = 1; }
   const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
   const mx = -sy * fwd + cy * str, mz = -cy * fwd - sy * str;
-  const sprint = pad?.run || (first && keys.ShiftLeft) || (arrows && keys.ShiftRight);
+  const sprint = touch?.run || pad?.run || (first && keys.ShiftLeft) || (arrows && keys.ShiftRight);
   const spd = (sprint ? 11.5 : 7) * mag;
   if (mag > .05) {
     const ox = player.x, oz = player.z, step = spd * dt;
@@ -2970,7 +2978,7 @@ let fwTimer = 0, mapTimer = 0;
 function frame() {
   const now = performance.now() / 1000; const dt = Math.min(.05, now - lastT); lastT = now; T += dt;
   pads?.poll(dt);
-  if (window.islandPlay?.active) { requestAnimationFrame(frame); return; }
+  if (window.islandTablet.frame(dt) || window.islandPlay?.active) { requestAnimationFrame(frame); return; }
   window.islandPlay?.tick(dt);
   updateWater(T);
   for (const f of foams) f.material.opacity = .3 + Math.sin(T * 1.4) * .12;
@@ -3052,6 +3060,12 @@ function startGame(coop) {
   window.islandPlay = window.createIslandClub?.({
     data:state, persist:save, duo:()=>!!partner, scene:()=>scene, yaw:()=>cam.yaw, renderer:()=>renderer,
     ready:()=>!busy(), zone:()=>curLand?.key || 'alpha', players:()=>players.map(p=>p.g.position),
+    tablet:{
+      canvas,camera,ground:groundHeight,passable:clearLanding,reset:resetControls,
+      look(dx,dy){cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.004,.12,1.25)},
+      zoom:k=>{cam.dist=clamp(cam.dist*k,6,28)},
+      jump:i=>doJump(players[i]),near:i=>!!players[i]?.near,interact:i=>doInteract(players[i]),recall:()=>recallPartner(),
+    },
     pause(on) { mode = on ? 'club' : 'play'; resetControls(); updateBusy(); },
     spot(p) {
       for (let i=0;i<12;i++) {

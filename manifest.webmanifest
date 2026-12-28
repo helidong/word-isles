@@ -1,0 +1,10 @@
+{
+  "name":"Word Isles · 单词群岛", "short_name":"单词群岛", "lang":"zh-CN",
+  "id":"./", "start_url":"./", "scope":"./", "display":"standalone", "orientation":"any",
+  "theme_color":"#0d3540", "background_color":"#0d3540",
+  "icons":[
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
