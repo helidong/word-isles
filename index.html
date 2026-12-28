@@ -398,10 +398,10 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="curriculum.js?v=books-1"></script>
-<script src="gamepad.js?v=tablet-4"></script>
-<script src="island-play.js?v=tablet-5"></script>
-<script src="minigames.js?v=tablet-4"></script>
+<script src="curriculum.js?v=atlas-2"></script>
+<script src="gamepad.js?v=atlas-2"></script>
+<script src="island-play.js?v=atlas-6"></script>
+<script src="minigames.js?v=atlas-2"></script>
 <script>
 (() => {
 'use strict';
@@ -2055,6 +2055,9 @@ const Dialog = {
         addStars(1); this.score++;
         if (s.topic) window.islandPlay?.studied('topic:' + s.topic);
       }
+      if (s.questionId) {
+        window.chapterAtlas?.credit(s.questionId);
+      }
       if (this.npc) burst(new THREE.Vector3(this.npc.x, 2.5, this.npc.z), 0xFFC845, 24, 4);
       ui.dFb.innerHTML = s.explain ? `<span style="color:#9FF0CE">✓ ${esc(s.explain)}</span>` : '';
       const line = s.answerSay ? fmt(s.answerSay) : hasCJK(o[0]) ? '' : fmt(o[0]);
@@ -2278,7 +2281,7 @@ function openCurriculum() {
 function practiceCourse(pool, name, back) {
   sfx.pop(); closeModal();
   const steps = books.round(pool).map(it => ({
-    en: it.q, zh: '', noLearn: true, course: !!back, topic: it.topicId,
+    en: it.q, zh: '', noLearn: true, course: !!back, topic: it.topicId, questionId: it.id,
     speak: it.q.match(/[a-zA-Z][a-zA-Z0-9 _.,'’?!-]*/g)?.join(' '),
     opts: it.o.map((t, k) => [t, '', k === it.a, 'Not quite. 再读一遍题目。']),
     explain: `${it.e}（${it.t} · ${books.book(books.topics[it.topicId])}）`,
@@ -2978,7 +2981,7 @@ let fwTimer = 0, mapTimer = 0;
 function frame() {
   const now = performance.now() / 1000; const dt = Math.min(.05, now - lastT); lastT = now; T += dt;
   pads?.poll(dt);
-  if (window.islandTablet.frame(dt) || window.islandPlay?.active) { requestAnimationFrame(frame); return; }
+  if (window.islandTablet.frame(dt) || window.islandPlay?.active || window.chapterAtlas?.frame(dt)) { requestAnimationFrame(frame); return; }
   window.islandPlay?.tick(dt);
   updateWater(T);
   for (const f of foams) f.material.opacity = .3 + Math.sin(T * 1.4) * .12;
@@ -3060,6 +3063,8 @@ function startGame(coop) {
   window.islandPlay = window.createIslandClub?.({
     data:state, persist:save, duo:()=>!!partner, scene:()=>scene, yaw:()=>cam.yaw, renderer:()=>renderer,
     ready:()=>!busy(), zone:()=>curLand?.key || 'alpha', players:()=>players.map(p=>p.g.position),
+    actors:()=>players.map(({g})=>{const p=g.userData.P;return {model:g,torso:p.body,arms:[p.armL,p.armR],legs:[p.legL,p.legR]}}),
+    closeBook:closeModal,
     tablet:{
       canvas,camera,ground:groundHeight,passable:clearLanding,reset:resetControls,
       look(dx,dy){cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.004,.12,1.25)},
@@ -3086,7 +3091,8 @@ function startGame(coop) {
   });
   applySettings(); refreshStats();
   const L = landAt(player.x, player.z, 1.5) || I1; lastBannerKey = ''; curLand = null; setLand(L);
-  if (state.hunt.st === 0) setTimeout(() => toast(`Hi ${nameOf()}! Walk to Polly the parrot.`, '先去找岛中央的鹦鹉 Polly（头上有 !）', '', 4), 1800);
+  window.chapterAtlas?.start();
+  if (!window.chapterAtlas?.active && state.hunt.st === 0) setTimeout(() => {if(!window.chapterAtlas?.active)toast(`Hi ${nameOf()}! Walk to Polly the parrot.`, '先去找岛中央的鹦鹉 Polly（头上有 !）', '', 4)}, 1800);
   save();
 }
 ui.startBtn.onclick = () => startGame(false);
@@ -3097,6 +3103,7 @@ if (saved && saved.name) { ui.nameIn.value = saved.name; ui.newBtn.hidden = fals
 (async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load('600 64px "Fredoka"'), document.fonts.load('700 16px "Nunito"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   buildWorld();
+  window.prepareAtlas(state);
   ui.startBtn.disabled = ui.duoBtn.disabled = false;
   ui.startBtn.textContent = saved && saved.name ? 'Continue 单人继续' : 'Start 单人出发';
   requestAnimationFrame(frame);
