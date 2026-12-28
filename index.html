@@ -51,6 +51,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #mapWrap{padding:6px;border-radius:14px}
 #minimap{display:block;width:132px;height:212px;border-radius:9px}
 .tbtns{display:flex;gap:6px}
+#ip-open{background:var(--sun);color:var(--ink);font-weight:800}
+#ip-open kbd{height:19px;min-width:19px;font-size:12px}
+#ip-open.ip-news{background:var(--sea);box-shadow:0 0 0 3px white}
+#ip-dialog::backdrop{background:#042633b8}
+.busy #ip-open{display:none}
+@media(max-width:700px){#ip-open kbd{display:none}#ip-open{font-size:12px;padding:7px 10px}}
 .tbtn{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:800;font-size:13px}
 .tbtn svg{width:16px;height:16px}
 .tbtn:hover{border-color:var(--sea)}
@@ -167,6 +173,21 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 #modal{position:absolute;inset:0;background:rgba(5,22,28,.55);display:grid;place-items:center;padding:16px;box-sizing:border-box}
 #mBox{width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto;padding:18px 18px 18px;box-sizing:border-box;background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .mTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#mBox,#dialog{touch-action:pan-y;overflow-wrap:anywhere;min-width:0}
+.mTop>div,#dName{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+#dHead{flex-wrap:wrap}
+#modal{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin:14px 0}
+.course-item,.course-search{box-sizing:border-box;font:inherit;padding:12px 14px;line-height:1.45;border-radius:13px;min-width:0;width:100%;border:1px solid var(--line);background:rgba(255,255,255,.065);color:var(--sand);text-align:left;overflow-wrap:anywhere}
+.course-item b{font-size:16px}.course-item small,.course-card small,.course-credit{display:block;color:var(--mist);font-size:13px;margin-top:4px}
+.course-credit a{color:var(--sea)}.course-item:hover{border-color:var(--sea)}
+.course-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}.course-row .btn{flex:none;padding:11px 12px;font-size:14px}
+.course-search{margin-top:14px;font-size:16px;user-select:text;-webkit-user-select:text}.course-search::placeholder{color:var(--mist)}
+.course-item:is([data-course="catalog"],[data-course="start"]){background:var(--sun);color:var(--ink)}
+.course-item:is([data-course="catalog"],[data-course="start"]) small{color:var(--ink)}
+.course-card{line-height:1.65;background:rgba(255,255,255,.045);padding:14px;border-radius:14px;margin:14px 0}
+.course-card .course-item{margin:5px 0}.phonics{font:600 21px/1.5 var(--display);color:var(--sea)}
+[data-course-back]{margin:8px 0}.course-body>[data-course="start"]{margin-top:14px}
 .mTag{font:800 11px/1 var(--body);letter-spacing:.16em;color:var(--sea);text-transform:uppercase}
 .mTitle{font:600 26px/1.15 var(--display);color:#fff;margin:4px 0 0}
 .x{border:0;background:rgba(255,255,255,.08);width:34px;height:34px;border-radius:10px;font-size:18px;flex:none}
@@ -287,6 +308,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 
     <div id="tr">
       <div id="mapWrap" class="panel"><canvas id="minimap" width="132" height="212" aria-label="Map"></canvas></div>
+      <button class="tbtn" id="ip-open" hidden title="小游戏与家园 (G)">Play · 游乐港 <kbd>G</kbd></button>
       <div class="tbtns">
         <button class="tbtn" id="bookBtn" title="Word Book (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg><span>Word Book</span></button>
         <button class="tbtn" id="currBtn" title="Curriculum 课标题库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg><span>课标</span></button>
@@ -360,6 +382,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
         <div><b class="badgeP">1P</b>WASD 移动 · 空格跳 · E 互动 · 左 Shift 跑</div>
         <div><b class="badgeP second">2P</b>方向键移动 · / 跳 · Enter 互动 · 右 Shift 跑</div>
         <small>同屏共用进度 · R 召回 2P · 一只手柄控制 2P，两只各控一人</small>
+        <div>按 G 或手柄 View 打开游乐港 · 9 个小游戏、伙伴和家园</div>
         <div id="pad-info" role="status">Xbox 手柄 · 连接后按手柄任意键启用</div>
       </div>
       <div class="tFoot">每座岛完成任务后，通往下一座岛的桥会升起。<br>地图上没标出来的角落里藏着宝箱和秘密小岛，去找找。<br><button id="newBtn" hidden>Start a new game 重新开始</button></div>
@@ -368,8 +391,10 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="curriculum.js"></script>
-<script src="gamepad.js?v=coop-1"></script>
+<script src="curriculum.js?v=books-1"></script>
+<script src="gamepad.js?v=play-4"></script>
+<script src="island-play.js?v=play-4"></script>
+<script src="minigames.js?v=play-4"></script>
 <script>
 (() => {
 'use strict';
@@ -383,7 +408,7 @@ function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0
 let rng = mulberry(20260924);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 function segDist(px, pz, ax, az, bx, bz) {
@@ -836,7 +861,7 @@ if (saved && !saved.ver) { // v1 save: Animal Farm now sits before Hello Village
 }
 state.ver = 2;
 let saveTimer = 0;
-function save() { store.set(SAVE_KEY, state); }
+function save() { return store.set(SAVE_KEY, state); }
 const nameOf = () => state.name || 'Alex';
 const fmt = s => String(s).replace(/\{name\}/g, nameOf());
 
@@ -893,7 +918,7 @@ const Speech = {
       if (!this.ok || !state.settings.voice || !text || hasCJK(text)) return res();
       if (opts.low && this.hi > 0) return res(); // ambient line (walking past a sign): skip while something important is being said
       if (!opts.queue) this.stop();
-      const tok = this.token, txt = this.norm(text), rate = state.settings.slow ? .72 : .92;
+      const tok = this.token, txt = this.norm(text), rate = opts.slow === true ? .62 : opts.slow === false ? .92 : state.settings.slow ? .72 : .92;
       if (!opts.low) this.hi++;
       let done = false; const fin = () => { if (!done) { done = true; if (!opts.low) this.hi--; res(); } };
       setTimeout(fin, 1500 + txt.length * 90 / rate + (opts.queue ? 2500 : 0));
@@ -1930,7 +1955,7 @@ function renderGloss(host, texts, title) {
 const SPK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
 const Dialog = {
   open:false,
-  start(npc, steps, done, o = {}) { this.open = true; this.npc = npc; this.steps = steps; this.i = 0; this.done = done; this.review = !!o.review; this.title = o.name || ''; this.score = 0; this.total = 0; ui.dialog.hidden = false; ui.card.hidden = true; updateBusy(); this.show(); },
+  start(npc, steps, done, o = {}) { this.open = true; this.npc = npc; this.steps = steps; this.i = 0; this.done = done; this.review = !!o.review; this.title = o.name || ''; this.courseBack = o.courseBack; this.score = 0; this.total = 0; ui.dialog.hidden = false; ui.card.hidden = true; updateBusy(); this.show(); },
   pitch() { return this.npc ? this.npc.pitch : 1; },
   // speak the NPC line, then (queued) the question, so neither cuts the other off
   speakStep(s) {
@@ -1968,7 +1993,8 @@ const Dialog = {
       });
       return;
     }
-    ui.dName.textContent = npc ? npc.name : (this.title || ''); ui.dName.className = '';
+    ui.dName.textContent = npc ? npc.name : `${this.title} · ${this.i + 1}/${this.steps.length}`; ui.dName.className = '';
+    ui.dialog.scrollTop = 0;
     ui.dEn.textContent = fmt(s.en); ui.dZh.textContent = fmt(s.zh || '');
     this.speakStep(s);
     if (s.q) ui.dQ.innerHTML = `Question: ${esc(s.q)} <span class="zh">${esc(s.qzh || '')}</span>`;
@@ -1995,11 +2021,20 @@ const Dialog = {
       this.locked = true; b.classList.add('right'); sfx.ok();
       btns.forEach((el, k) => { el.disabled = true; el.querySelector('.oz').textContent = hasCJK(opts[k][0]) ? '' : fmt(opts[k][1]); });
       if (!hasCJK(o[0]) && !s.noLearn) learnSentence(fmt(o[0]), fmt(o[1]));
-      if (this.first) { addStars(1); this.score++; }
+      if (this.first) {
+        addStars(1); this.score++;
+        if (s.topic) window.islandPlay?.studied('topic:' + s.topic);
+      }
       if (this.npc) burst(new THREE.Vector3(this.npc.x, 2.5, this.npc.z), 0xFFC845, 24, 4);
       ui.dFb.innerHTML = s.explain ? `<span style="color:#9FF0CE">✓ ${esc(s.explain)}</span>` : '';
       const line = s.answerSay ? fmt(s.answerSay) : hasCJK(o[0]) ? '' : fmt(o[0]);
-      this.advanceAfter(Speech.say(line), 1100);
+      if (s.course) {
+        Speech.say(line);
+        ui.dNext.hidden = false;
+        ui.dNext.textContent = this.i + 1 < this.steps.length ? '下一题 ▸' : '完成练习 ✓';
+        ui.dNext.scrollIntoView({block:'nearest'});
+        guardInput();
+      } else this.advanceAfter(Speech.say(line), 1100);
     } else {
       this.first = false; b.classList.add('wrong'); b.disabled = true; sfx.bad();
       b.querySelector('.oz').textContent = hasCJK(o[0]) ? '' : fmt(o[1]);
@@ -2008,7 +2043,7 @@ const Dialog = {
   },
   choose(k) { const b = ui.dOpts.querySelectorAll('.opt')[k]; if (b) b.click(); },
   next() { if (!this.open) return; this.i++; this.show(); },
-  cancel() { if (!this.open) return; this.open = false; this.done = null; ui.dialog.hidden = true; updateBusy(); Speech.stop(); },
+  cancel() { if (!this.open) return; this.open = false; this.done = null; ui.dialog.hidden = true; updateBusy(); Speech.stop(); this.courseBack?.(); },
   end() {
     this.open = false; ui.dialog.hidden = true; updateBusy();
     if (this.review && this.total) { const perfect = this.score === this.total; toast(`Challenge done: ${this.score}/${this.total} right on the first try${perfect ? '!' : '.'}`, perfect ? '全部一次答对！额外 +3 ★' : '复习挑战完成，随时可以再来一组（题目随机）', 'good', 3.5); if (perfect) { addStars(3); sfx.fanfare(); } }
@@ -2153,30 +2188,72 @@ ui.bookBtn.onclick = () => { if (!busy()) openBook(); };
 ui.setBtn.onclick = () => { if (!busy()) openSettings(); };
 
 /* ================= curriculum bank ================= */
-// 题目来自 cn-math-taxonomy 国家课程标准题库（CC BY-NC 4.0），按 9 座岛的知识点分组
-function curriculumCount(kp) { return (window.CURRIC || []).filter(it => it.k === kp.id).length; }
+// 每个发音专题都有能听、能跟读的例子，不采集麦克风输入。
+const soundExamples = {
+  cne_p001:'A, B, C, D, E, F, G.', cne_p002:'The letter A. The letter B.', cne_p003:'A, E, I, O, U.',
+  cne_p004:'big, ball, blue', cne_p029:'cat, bag, map', cne_p034:'bed, pen, red', cne_p039:'sit, fish, big',
+  cne_p043:'hot, box, dog', cne_p048:'cup, sun, bus', cne_p049:'cat, bed, sit, hot, cup',
+  cne_p057:'cap, cape. Tap, tape.', cne_p062:'kit, kite. Bit, bite.', cne_p066:'hop, hope. Not, note.',
+  cne_p071:'cub, cube. Cut, cute.', cne_p076:'he, she, me, we', cne_p108:'blue, black. Class, clean. Fly, flag.',
+  cne_p198:'rain, train, day, play', cne_p179:'It is a cat. Is it a cat?', cne_j001:'teacher, banana, afternoon',
+  cne_j002:'Are you ready? Where are you going?', cne_j010:'cats, dogs, buses', cne_j090:'walked, played, wanted',
+  cne_j098:'an apple / look at it / not at all', cne_j107:'sit down / good time / big kite',
+  cne_j137:'If it rains, / I will stay at home.',
+};
+const kps = window.CURRIC_KPS || [];
+const books = window.createTextbook?.({
+  questions: window.CURRIC, groups: Object.fromEntries(kps.map(k => [k.id,k.zh])),
+  show(title, sub, back) {
+    openModal(`<div class="mTop"><div><div class="mTag">${esc(sub)}</div><div class="mTitle">${esc(title)}</div></div><button class="x" aria-label="关闭">✕</button></div>
+      <div class="course-body"></div>${back ? '<button class="btn ghost" data-course-back>← 返回</button>' : ''}`);
+    ui.mBox.scrollTop = 0;
+    if (back) ui.mBox.querySelector('[data-course-back]').onclick = () => { Speech.stop(); back(); };
+    return ui.mBox.querySelector('.course-body');
+  },
+  practice: practiceCourse,
+  extra({id,body,add,button}) {
+    const text = soundExamples[id]; if (!text) return;
+    const panel = add(body,'div','','course-card');
+    add(panel,'b','Listen & repeat · 听一听，跟着读');
+    add(panel,'p',text,'phonics');
+    const line = text.replace(/\s*\/\s*/g, ' ');
+    const speak = slow => {
+      if (!Speech.ok || !state.settings.voice) return toast('Voice unavailable', '请打开设置中的英文朗读，并确认浏览器已安装英语语音。');
+      Speech.say(line, 1, { slow });
+    };
+    button(panel,'▶ 试听', '按原速听完整例子', () => speak(false));
+    button(panel,'▶ 慢速跟读', '听完后试着自己读一遍', () => speak(true));
+  },
+});
 function openCurriculum() {
-  const all = window.CURRIC || [];
-  const kps = window.CURRIC_KPS || [];
-  openModal(`<div class="mTop"><div><div class="mTag">Curriculum · 课标题库</div><div class="mTitle">National curriculum challenge</div></div><button class="x" aria-label="Close">✕</button></div>
-    <p class="zh" style="font-size:14.5px;margin:0 0 14px">题目来自<b>国家课程标准</b>配套题库，共 ${all.length} 道，按<b>九座岛的知识点</b>分组。选一座岛，做 10 道题；答完会显示解析。</p>
-    <div style="display:grid;gap:9px">${kps.map((kp, k) => `<button class="btn primary" data-kp="${k}" style="justify-content:space-between;gap:8px"><span>${esc(kp.name)}<span class="zh" style="font-size:13px;opacity:.85"> · ${esc(kp.zh)}</span></span><span class="zh" style="font-size:12.5px;opacity:.85">${esc(kp.sub)} · ${curriculumCount(kp)} 道</span></button>`).join('')}</div>
-    <p class="zh" style="font-size:11.5px;margin:14px 0 0;opacity:.65">题库来源：cn-math-taxonomy · CC BY-NC 4.0 · github.com/xiaoyang111222/cn-math-taxonomy</p>`);
+  if (!books) return toast('Textbook unavailable', '教材未加载，请检查网络后刷新，岛屿任务仍可继续。');
+  openModal(`<div class="mTop"><div><div class="mTag">Curriculum · 课标题库</div><div class="mTitle">Choose your route</div></div><button class="x" aria-label="关闭">✕</button></div>
+    <div class="course-grid"><button class="course-item" data-course="catalog"><b>按教材找题</b><small>三至九年级 · ${books.count} 个知识点</small></button>
+    <button class="course-item" data-course="phonics"><b>Listen & repeat</b><small>25 个语音专题 · 例词与跟读</small></button></div>
+    <h4>Island challenges · 各岛随机 10 题</h4>
+    ${kps.map((kp, k) => `<div class="course-row"><button class="course-item" data-kp="${k}"><b>${esc(kp.name)} · ${esc(kp.zh)}</b><small>${esc(kp.sub)} · ${books.pool(kp.id).length} 道</small></button><button class="btn ghost" data-linked="${k}">知识点</button></div>`).join('')}
+    <p class="course-credit">教材共 ${window.CURRIC.length} 道题，按岛屿精选关联内容。改编自肖杨 · <a href="https://github.com/xiaoyang111222/cn-math-taxonomy" target="_blank" rel="noopener">cn-math-taxonomy</a> · CC BY-NC 4.0</p>`);
+  ui.mBox.scrollTop = 0;
+  ui.mBox.querySelector('[data-course="catalog"]').onclick = () => books.directory(openCurriculum);
+  ui.mBox.querySelector('[data-course="phonics"]').onclick = () => books.group('alpha', '语音跟读', openCurriculum);
   ui.mBox.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => {
     const kp = kps[+b.dataset.kp];
-    sfx.pop(); closeModal(); startCurriculum(kp);
+    practiceCourse(books.pool(kp.id), kp.name);
+  });
+  ui.mBox.querySelectorAll('[data-linked]').forEach(b => b.onclick = () => {
+    const kp = kps[+b.dataset.linked];
+    books.group(kp.id, kp.zh, openCurriculum);
   });
 }
-function startCurriculum(kp) {
-  const pool = (window.CURRIC || []).filter(it => it.k === kp.id);
-  if (!pool.length) return;
-  const steps = shuffle(pool).slice(0, 10).map(it => ({
-    en: it.q, zh: '',
-    noLearn: true,
+function practiceCourse(pool, name, back) {
+  sfx.pop(); closeModal();
+  const steps = books.round(pool).map(it => ({
+    en: it.q, zh: '', noLearn: true, course: !!back, topic: it.topicId,
+    speak: it.q.match(/[a-zA-Z][a-zA-Z0-9 _.,'’?!-]*/g)?.join(' '),
     opts: it.o.map((t, k) => [t, '', k === it.a, 'Not quite. 再读一遍题目。']),
-    explain: `${it.e || '再读一遍题目，想一想。'}${it.t ? `（${it.t} · ${it.g} 年级）` : ''}`,
+    explain: `${it.e}（${it.t} · ${books.book(books.topics[it.topicId])}）`,
   }));
-  Dialog.start(null, steps, null, { review: true, name: `Curriculum · ${kp.name} ${kp.zh}` });
+  Dialog.start(null, steps, back, { review: true, name, courseBack: back });
 }
 ui.currBtn.onclick = () => { if (!busy()) openCurriculum(); };
 
@@ -2188,7 +2265,14 @@ const draw = (gens, n) => { const g = shuffle(gens); return Array.from({ length:
 // one multiple-choice step: answer first; Dialog shuffles the options
 function mkQ(en, zh, ans, wrongs, x = {}) { return Object.assign({ en, zh, noLearn:true, opts:[[ans, x.ansZh || '', 1], ...wrongs.map(w => [w, '', 0, x.fb || '再想想。'])] }, x.step || {}); }
 function offerReview(npc, en, zh, bank) {
-  Dialog.start(npc, [{ en, zh, choice:[["Yes, let's go!", '好，来挑战！（5 道随机题）', () => Dialog.start(npc, bank(5), null, { review:true })], ['Maybe later.', '下次吧。', null]] }]);
+  const island = ISLANDS[npc.island];
+  const mini = window.islandPlay?.recommend(island.key, npc.key);
+  Dialog.start(npc, [{ en, zh, choice:[
+    ["Yes, let's go!", '好，来挑战！（5 道随机题）', () => Dialog.start(npc, bank(5), null, { review:true })],
+    ...(books ? [['Textbook practice', '本岛教材专项', () => books.group(island.key, island.zh, openCurriculum)]] : []),
+    ...(mini ? [['Play a mini-game', mini.name, () => window.islandPlay.open(mini.id)]] : []),
+    ['Maybe later.', '下次吧。', null],
+  ] }]);
 }
 
 /* ---- 1. letters ---- */
@@ -2452,6 +2536,7 @@ function talkNora(npc) {
   Dialog.start(npc, DLG.nora, () => { state.npcs.nora = 1; addStars(3); questDone(ISc.level, 'Market Harbor complete!', '集市港口完成！去阳光学校的桥升起来了。'); });
 }
 function questDone(unlockTo, en, zh) {
+  window.islandPlay?.studied('quest:' + unlockTo);
   sfx.fanfare(); addStars(5); toast(en, zh + ' +5 ★', 'good', 4);
   if (state.unlocked < unlockTo) { state.unlocked = unlockTo; const br = bridges[unlockTo - 1]; openBridge(br); sfx.horn();
     const mx = (br.sx + br.ex) / 2, mz = (br.sz + br.ez) / 2; for (let i = 0; i < 4; i++) setTimeout(() => burst(new THREE.Vector3(mx + rand(-6, 6), 1, mz + rand(-6, 6)), 0x7FE0C9, 40, 7), i * 400); }
@@ -2632,10 +2717,10 @@ const pads = window.createIslandPads?.({
   panel() {
     if (mode === 'title') return ui.title;
     if (!ui.modal.hidden) return ui.mBox.querySelector('#spellTiles .tray.ok') ? undefined : ui.mBox;
-    if (Dialog.open) return Dialog.locked ? undefined : ui.dialog;
+    if (Dialog.open) return Dialog.locked && ui.dNext.hidden ? undefined : ui.dialog;
     return busy() ? undefined : null;
   },
-  primary: '#startBtn, #dNext, .opt, .tile, #idOk, [data-kp], [data-tab], #fOk, #sDone',
+  primary: '#startBtn, #dNext, .opt, .tile, #idOk, [data-kp], [data-tab], #fOk, #sDone, [data-course]:not([data-course="catalog"]):not([data-course="phonics"])',
   canConfirm: () => performance.now() >= inputReadyAt,
   changed(n) {
     padCount = n;
@@ -2660,8 +2745,10 @@ const pads = window.createIslandPads?.({
     else if (tap(9)) openCurriculum();
   },
   back() {
-    if (!ui.modal.hidden) closeModal();
-    else if (Dialog.open) Dialog.cancel();
+    if (!ui.modal.hidden) {
+      const back = ui.mBox.querySelector('[data-course-back]');
+      if (back) back.click(); else closeModal();
+    } else if (Dialog.open) Dialog.cancel();
   },
 });
 
@@ -2859,6 +2946,8 @@ let fwTimer = 0, mapTimer = 0;
 function frame() {
   const now = performance.now() / 1000; const dt = Math.min(.05, now - lastT); lastT = now; T += dt;
   pads?.poll(dt);
+  if (window.islandPlay?.active) { requestAnimationFrame(frame); return; }
+  window.islandPlay?.tick(dt);
   updateWater(T);
   for (const f of foams) f.material.opacity = .3 + Math.sin(T * 1.4) * .12;
   for (const c of clouds) { c.c.position.x += c.v * dt; if (c.c.position.x > 240) c.c.position.x = -240; }
@@ -2932,6 +3021,27 @@ function startGame(coop) {
     ui.minimap.setAttribute('aria-label', 'Map · 1P 蓝色 · 2P 橙色');
   }
   if (Object.keys(state.chests).length === CHESTS.length) giveCrown();
+  window.islandPlay = window.createIslandClub?.({
+    data:state, persist:save, duo:()=>!!partner, scene:()=>scene, yaw:()=>cam.yaw, renderer:()=>renderer,
+    ready:()=>!busy(), zone:()=>curLand?.key || 'alpha', players:()=>players.map(p=>p.g.position),
+    pause(on) { mode = on ? 'club' : 'play'; resetControls(); updateBusy(); },
+    spot(p) {
+      for (let i=0;i<12;i++) {
+        const a=cam.yaw+Math.PI+i*Math.PI/6, x=p.x+5*Math.sin(a), z=p.z+5*Math.cos(a);
+        if (clearLanding(x,z) && landAt(x,z)===curLand) return {x,z,y:groundHeight(x,z)};
+      }
+    },
+    treasure(p) {
+      let best, gap=32;
+      CHESTS.forEach((c,i)=>{
+        const d=Math.hypot(c.x-p.x,c.z-p.z);
+        if (!state.chests[i] && d<gap && landAt(c.x,c.z,1.5)===curLand) {gap=d;best={x:c.x,z:c.z,y:.2};}
+      });
+      return best;
+    },
+    toast:msg=>toast(msg,'','good'), study:id=>books?.topic(id,openCurriculum),
+    say:text=>Speech.say(text), stop:()=>Speech.stop(), sound:kind=>kind==='win'?sfx.fanfare():sfx.tick(),
+  });
   applySettings(); refreshStats();
   const L = landAt(player.x, player.z, 1.5) || I1; lastBannerKey = ''; curLand = null; setLand(L);
   if (state.hunt.st === 0) setTimeout(() => toast(`Hi ${nameOf()}! Walk to Polly the parrot.`, '先去找岛中央的鹦鹉 Polly（头上有 !）', '', 4), 1800);
