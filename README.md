@@ -5,6 +5,14 @@ A 3D English-learning adventure that runs in the browser — from A–Z to real 
 
 **在线玩 / Play:** https://helidong.github.io/word-isles/
 
+## 星海奇航 · 三界探险
+
+从[统一星图](https://helidong.github.io/math-isles/)选择单人或双人，再进入数学、语文或英语宇宙。按 U 或走到星门就能传送。三个网址在同一个浏览器中共享成长点和技能，每个宇宙分别记录探索进度。
+
+完成知识站或训练可得 2 点，小游戏通关得 1 点，战胜守卫得 3 点。按 F 挑战守卫，按 K 打开技能树。解锁和两次升级分别需要 2、4、6 点。
+
+`index.html` 是内含三界、题库和引擎的单文件发布版。`world.html` 是本学科的构建入口，修改后需重新打包三界。
+
 ## 群岛探险
 
 单人和双人共用一张世界地图，包含 13 片海域、114 座岛、532 个知识点和 342 只宝箱。从标题页直接出发，或用世界地图搜索课名、知识点或编号。存档保留原来的知识点、伙伴和家园进度。
@@ -98,7 +106,10 @@ A 3D English-learning adventure that runs in the browser — from A–Z to real 
 
 ## 本地运行
 
-请同时保留 `index.html`、`gamepad.js`（手柄输入和菜单导航）、`island-play.js`（游乐港、奇遇和家园）、`minigames.js`（英语小游戏）和 `curriculum.js`（课标题库数据）。游戏需要联网加载 Three.js 和字体。测试手柄时建议在本目录执行 `python3 -m http.server 8000`，再打开 `http://localhost:8000/`。
+直接打开 `index.html` 即可游玩。单独调试 `world.html` 时请保留本仓库的脚本，并联网加载 Three.js 和字体。测试手柄时建议在本目录执行 `python3 -m http.server 8000`，再打开 `http://localhost:8000/`。
+
+统一版还使用了 [Hanzi Writer](https://hanziwriter.org/) 和 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)。笔顺数据源自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)，遵循 Arphic Public License。
+
 
 - 3D：[Three.js](https://threejs.org/) r128（cdnjs）
 - 语音：Web Speech API（Chrome / Safari 效果最好）
