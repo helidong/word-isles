@@ -400,7 +400,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;border-rad
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="curriculum.js?v=atlas-2"></script>
 <script src="gamepad.js?v=portals-1"></script>
-<script src="island-play.js?v=portals-3"></script>
+<script src="island-play.js?v=voyage-1"></script>
 <script src="minigames.js?v=atlas-2"></script>
 <script>
 (() => {
@@ -2138,6 +2138,7 @@ function openSpelling(W) {
       b.win(); sfx.ok(); Speech.say(`${W.w}. ${W.w.toUpperCase().split('').join(', ')}. ${W.w}!`);
       const first = !state.spelled[W.w]; state.spelled[W.w] = 1; if (first) addStars(2);
       const o = wordObjs[W.w]; burst(new THREE.Vector3(o.x, 2, o.z), 0x7FE0C9, 40, 6); refreshWordLabel(W.w);
+      window.chapterAtlas?.grow(2);
       toast(`✓ ${W.w} — ${W.zh}`, first ? '拼写正确！+2 ★' : '拼写正确！', 'good');
       // Commit the bridge with the last word, before either player can start another conversation.
       checkSpell();
@@ -2261,7 +2262,7 @@ const books = window.createTextbook?.({
 function openCurriculum() {
   if (!books) return toast('Textbook unavailable', '教材未加载，请检查网络后刷新，岛屿任务仍可继续。');
   openModal(`<div class="mTop"><div><div class="mTag">Curriculum · 课标题库</div><div class="mTitle">Choose your route</div></div><button class="x" aria-label="关闭">✕</button></div>
-    <div class="course-grid"><button class="course-item" data-course="catalog"><b>按教材找题</b><small>三至九年级 · ${books.count} 个知识点</small></button>
+    <div class="course-grid"><button class="course-item" data-course="catalog"><b>按教材找题</b><small>${books.count} 个知识点</small></button>
     <button class="course-item" data-course="phonics"><b>Listen & repeat</b><small>25 个语音专题 · 例词与跟读</small></button></div>
     <h4>Island challenges · 各岛随机 10 题</h4>
     ${kps.map((kp, k) => `<div class="course-row"><button class="course-item" data-kp="${k}"><b>${esc(kp.name)} · ${esc(kp.zh)}</b><small>${esc(kp.sub)} · ${books.pool(kp.id).length} 道</small></button><button class="btn ghost" data-linked="${k}">知识点</button></div>`).join('')}
@@ -3064,6 +3065,10 @@ function startGame(coop) {
     data:state, persist:save, duo:()=>!!partner, scene:()=>scene, yaw:()=>cam.yaw, renderer:()=>renderer,
     ready:()=>!busy(), zone:()=>curLand?.key || 'alpha', players:()=>players.map(p=>p.g.position),
     actors:()=>players.map(({g})=>{const p=g.userData.P;return {model:g,torso:p.body,arms:[p.armL,p.armR],legs:[p.legL,p.legR]}}),
+    activities:()=>WORDS.map((word,i)=>({
+      key:'word'+i,name:word.zh,desc:state.spelled[word.w]?'✓ 再拼一次':'听音拼词',run:()=>openSpelling(word)
+    })),
+    inActivity:()=>!ui.modal.hidden,
     closeBook:closeModal,
     tablet:{
       canvas,camera,ground:groundHeight,passable:clearLanding,reset:resetControls,
